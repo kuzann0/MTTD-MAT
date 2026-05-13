@@ -1,0 +1,41 @@
+{
+  "docId": "DOC_000013",
+  "filename": "Test_Comment PDF Preview Testing.pdf",
+  "uploadedDate": "2026-04-23T01:10:04.319Z",
+  "person": "Someone Named \"Someone\"",
+  "subject": "Comment Feature Preview Test",
+  "remarks": "Utiliziing Built-in Comment Feature of Word",
+  "label": "URGENTT ‼️‼️‼️‼️‼️‼️🔥🔥🔥",
+  "color": "#FF6B6B",
+  "fileType": "pdf",
+  "filePath": "D:\\yush\\MAT\\v1_mat_sys\\v1_mat_sys\\backend\\storage\\documents\\DOC_000013_Test_Comment PDF Preview Testing.pdf",
+  "edits": [
+    {
+      "timestamp": "2026-04-23T01:12:06.135Z",
+      "changes": [
+        {
+          "field": "person",
+          "oldValue": "Test",
+          "newValue": "Someone Named \"Someone\""
+        },
+        {
+          "field": "subject",
+          "oldValue": "Test",
+          "newValue": "Comment Feature Preview Test"
+        },
+        {
+          "field": "remarks",
+          "oldValue": "Test",
+          "newValue": "Utiliziing Built-in Comment Feature of Word"
+        },
+        {
+          "field": "label",
+          "oldValue": "Pending",
+          "newValue": "URGENTT ‼️‼️‼️‼️‼️‼️🔥🔥🔥"
+        }
+      ]
+    }
+  ],
+  "isArchived": true,
+  "archivedDate": "2026-04-23T02:17:22.878Z"
+}

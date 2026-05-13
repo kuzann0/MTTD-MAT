@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Documents — Apple Preview Demo</title>
+
+<!-- APPLE PREVIEW FEATURE v1.0 — STYLES -->
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+    --c-label:     #1d1d1f;
+    --c-secondary: #6e6e73;
+    --c-tertiary:  #86868b;
+    --c-body:      #424245;
+    --c-bg:        #f5f5f7;
+    --c-card:      #ffffff;
+    --c-accent:    #007aff;
+    --c-preview-bg: rgba(255,255,255,0.88);
+    --c-skeleton:  rgba(0,0,0,0.06);
+    --shadow-card: 0 1px 3px rgba(0,0,0,0.04), 0 0 0 0.5px rgba(0,0,0,0.06);
+    --shadow-hov:  0 4px 18px rgba(0,0,0,0.07), 0 0 0 0.5px rgba(0,0,0,0.09);
+    --shadow-prev: 0 8px 32px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.05), 0 0 0 0.5px rgba(0,0,0,0.07);
+    --r-card: 14px;
+    --r-prev: 20px;
+    --spring: cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --c-label:     #f5f5f7;
+      --c-secondary: #98989d;
+      --c-tertiary:  #636366;
+      --c-body:      #aeaeb2;
+      --c-bg:        #101010;
+      --c-card:      #1c1c1e;
+      --c-preview-bg: rgba(28,28,30,0.94);
+      --c-skeleton:  rgba(255,255,255,0.08);
+      --shadow-card: 0 1px 3px rgba(0,0,0,0.35), 0 0 0 0.5px rgba(255,255,255,0.07);
+      --shadow-hov:  0 4px 18px rgba(0,0,0,0.45), 0 0 0 0.5px rgba(255,255,255,0.11);
+      --shadow-prev: 0 8px 32px rgba(0,0,0,0.55), 0 0 0 0.5px rgba(255,255,255,0.09);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  @media print {
+    #apple-hover-preview { display: none !important; }
+  }
+
+  @supports (color-scheme: light dark) {
+    :root { color-scheme: light dark; }
+  }
+
+  html, body {
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--font);
+    font-feature-settings: 'pnum' on, 'lnum' on;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    background: var(--c-bg);
+    color: var(--c-label);
+    padding: 0 0 80px;
+    line-height: 1.5;
+  }
+
+  /* ── Hero Bar ─────────────────────────────────────── */
+  .hero {
+    background: var(--c-card);
+    box-shadow: 0 0 0 0.5px rgba(0,0,0,0.07);
+    padding: 28px 40px 26px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .hero-left h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+    color: var(--c-label);
+    line-height: 1.15;
+  }
+  .hero-left p {
+    margin-top: 5px;
+    font-size: 0.82rem;
+    font-weight: 440;
+    color: var(--c-secondary);
+    letter-spacing: -0.1px;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+    color: var(--c-accent);
+    background: rgba(0,122,255,0.08);
+    border-radius: 20px;
+    padding: 5px 12px;
+    white-space: nowrap;
+    box-shadow: 0 0 0 0.5px rgba(0,122,255,0.2);
+  }
+  .hero-badge::before {
+    content: '';
+    display: block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--c-accent);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  /* ── Layout ───────────────────────────────────────── */
+  .content {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  .section-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--c-tertiary);
+    margin-bottom: 14px;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+    gap: 14px;
+  }
+
+  /* ── Document Card ────────────────────────────────── */
+  .document-card {
+    background: var(--c-card);
+    border-radius: var(--r-card);
+    padding: 18px 20px 16px;
+    cursor: pointer;
+    position: relative;
+    box-shadow: var(--shadow-card);
+    outline: 0.5px solid rgba(0,0,0,0.06);
+    outline-offset: -0.5px;
+    transition:
+      transform 0.22s var(--spring),
+      box-shadow 0.22s var(--ease-out),
+      outline-color 0.18s ease,
+      background-color 0.18s ease;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .document-card { outline-color: rgba(255,255,255,0.08); }
+  }
+
+  @media (hover: hover) {
+    .document-card:hover {
+      transform: scale(1.012);
+      box-shadow: var(--shadow-hov);
+      outline-color: rgba(0,0,0,0.12);
+      background-color: rgba(255,255,255,1);
+    }
+    @media (prefers-color-scheme: dark) {
+      .document-card:hover {
+        outline-color: rgba(255,255,255,0.14);
+        background-color: rgba(255,255,255,0.04);
+      }
+    }
+  }
+
+  .document-card:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--c-accent), 0 0 0 5px rgba(0,122,255,0.2);
+  }
+
+  .document-card:active {
+    transform: scale(0.985);
+    transition-duration: 0.08s;
+  }
+
+  /* Card typography */
+  .card-type {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--c-accent);
+    margin-bottom: 9px;
+    opacity: 0.85;
+  }
+  .document-card .title {
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: -0.25px;
+    line-height: 1.28;
+    color: var(--c-label);
+    margin-bottom: 5px;
+  }
+  .document-card .person {
+    font-size: 0.78rem;
+    font-weight: 460;
+    color: var(--c-secondary);
+    letter-spacing: -0.1px;
+    margin-bottom: 2px;
+  }
+  .document-card .subject {
+    font-size: 0.72rem;
+    font-weight: 450;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--c-tertiary);
+    margin-bottom: 10px;
+  }
+  .card-divider {
+    height: 0.5px;
+    background: rgba(0,0,0,0.06);
+    margin-bottom: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .card-divider { background: rgba(255,255,255,0.06); }
+  }
+  .document-card .content {
+    font-size: 0.82rem;
+    font-weight: 420;
+    line-height: 1.42;
+    color: var(--c-body);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-footer {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-date {
+    font-size: 0.7rem;
+    color: var(--c-tertiary);
+    font-weight: 440;
+  }
+  .card-arrow {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.04);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  @media (prefers-color-scheme: dark) {
+    .card-arrow { background: rgba(255,255,255,0.06); }
+  }
+  .card-arrow svg { display: block; }
+  @media (hover: hover) {
+    .document-card:hover .card-arrow {
+      background: rgba(0,122,255,0.1);
+      transform: translateX(2px);
+    }
+  }
+
+  /* ── Hover Preview Popup ──────────────────────────── */
+  #apple-hover-preview {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    width: 260px;
+    padding: 16px 18px;
+    border-radius: var(--r-prev);
+    background: var(--c-preview-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: var(--shadow-prev);
+
+    opacity: 0;
+    transform: scale(0.96) translateY(4px);
+    transition:
+      opacity 0.18s var(--ease-out),
+      transform 0.22s var(--spring);
+
+    will-change: transform, opacity;
+  }
+
+  #apple-hover-preview.visible {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  #apple-hover-preview.above {
+    transform-origin: bottom center;
+  }
+
+  .prev-eyebrow {
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--c-accent);
+    margin-bottom: 7px;
+    opacity: 0.85;
+  }
+  .prev-title {
+    font-size: 0.93rem;
+    font-weight: 590;
+    letter-spacing: -0.2px;
+    line-height: 1.28;
+    color: var(--c-label);
+    margin-bottom: 5px;
+  }
+  .prev-person {
+    font-size: 0.78rem;
+    font-weight: 450;
+    color: var(--c-secondary);
+    letter-spacing: -0.1px;
+    margin-bottom: 2px;
+  }
+  .prev-subject {
+    font-size: 0.72rem;
+    font-weight: 440;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--c-tertiary);
+  }
+  .prev-divider {
+    height: 0.5px;
+    background: rgba(0,0,0,0.07);
+    margin: 10px 0;
+  }
+  @media (prefers-color-scheme: dark) {
+    .prev-divider { background: rgba(255,255,255,0.09); }
+  }
+  .prev-content {
+    font-size: 0.78rem;
+    font-weight: 420;
+    line-height: 1.45;
+    color: var(--c-body);
+  }
+
+  /* Skeleton shimmer */
+  .prev-skeleton {
+    border-radius: 4px;
+    background: var(--c-skeleton);
+    animation: shimmer 1s ease-in-out infinite alternate;
+  }
+  @keyframes shimmer {
+    from { opacity: 0.6; }
+    to   { opacity: 1; }
+  }
+  .prev-skeleton.sk-title   { height: 14px; width: 80%; margin-bottom: 6px; }
+  .prev-skeleton.sk-sub     { height: 11px; width: 55%; margin-bottom: 10px; }
+  .prev-skeleton.sk-line    { height: 10px; width: 100%; margin-bottom: 5px; }
+  .prev-skeleton.sk-line-s  { height: 10px; width: 70%; }
+
+  /* ── Forced-colors (high contrast) ───────────────── */
+  @media (forced-colors: active) {
+    .document-card {
+      border: 1px solid ButtonText;
+      box-shadow: none;
+      outline: none;
+    }
+    #apple-hover-preview {
+      border: 2px solid ButtonText;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ── Page header ─────────────────────────────────────── -->
+<header class="hero">
+  <div class="hero-left">
+    <h1>Documents</h1>
+    <p>Hover over any card to preview its contents — works on Retina and dark mode</p>
+  </div>
+  <span class="hero-badge">Apple Preview v1.0</span>
+</header>
+
+<!-- ── Card grid ──────────────────────────────────────── -->
+<main class="content" aria-label="Document library">
+  <p class="section-label">Recent documents</p>
+  <div class="card-grid">
+
+    <article class="document-card" tabindex="0" role="button" aria-label="Open document: Project Meridian"
+      data-document-id="doc-001"
+      data-title="Project Meridian — Phase II Scope"
+      data-person="Sarah Chen · Engineering Lead"
+      data-subject="Product Strategy"
+      data-content="Revised scope for Phase II covering the authentication overhaul, performance benchmarks, and the new design-system token pipeline. Estimated delivery Q3.">
+      <div class="card-type">Strategy</div>
+      <div class="title">Project Meridian — Phase II Scope</div>
+      <div class="person">Sarah Chen · Engineering Lead</div>
+      <div class="subject">Product Strategy</div>
+      <div class="card-divider"></div>
+      <div class="content">Revised scope for Phase II covering the authentication overhaul, performance benchmarks, and the new design-system token pipeline.</div>
+      <div class="card-footer">
+        <span class="card-date">May 9, 2026</span>
+        <span class="card-arrow" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2.5 5h5M5 2.5l2.5 2.5L5 7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </div>
+    </article>
+
+    <article class="document-card" tabindex="0" role="button" aria-label="Open document: Q2 Board Memo"
+      data-document-id="doc-002"
+      data-title="Q2 Board Memo — Financial Summary"
+      data-person="Marcus Webb · CFO"
+      data-subject="Finance"
+      data-content="Consolidated P&amp;L for Q2 2026 showing 18% YoY revenue growth. EBITDA margin improved to 31.4%. Cash runway extended to 28 months post Series C close. Full breakdown attached.">
+      <div class="card-type">Finance</div>
+      <div class="title">Q2 Board Memo — Financial Summary</div>
+      <div class="person">Marcus Webb · CFO</div>
+      <div class="subject">Finance</div>
+      <div class="card-divider"></div>
+      <div class="content">Consolidated P&amp;L for Q2 2026 showing 18% YoY revenue growth. EBITDA margin improved to 31.4%. Cash runway extended.</div>
+      <div class="card-footer">
+        <span class="card-date">May 7, 2026</span>
+        <span class="card-arrow" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2.5 5h5M5 2.5l2.5 2.5L5 7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </div>
+    </article>
+
+    <article class="document-card" tabindex="0" role="button" aria-label="Open document: Brand Refresh Brief"
+      data-document-id="doc-003"
+      data-title="Brand Refresh Brief 2026"
+      data-person="Aida Okafor · Creative Director"
+      data-subject="Design"
+      data-content="Guidelines for the updated brand identity including revised logotype, new color system (P3 wide-gamut), motion principles, and typography pairing. Effective from June launch.">
+      <div class="card-type">Design</div>
+      <div class="title">Brand Refresh Brief 2026</div>
+      <div class="person">Aida Okafor · Creative Director</div>
+      <div class="subject">Design</div>
+      <div class="card-divider"></div>
+      <div class="content">Guidelines for the updated brand identity including revised logotype, new color system, motion principles, and typography pairing.</div>
+      <div class="card-footer">
+        <span class="card-date">May 5, 2026</span>
+        <span class="card-arrow" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2.5 5h5M5 2.5l2.5 2.5L5 7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </div>
+    </article>
+
+    <article class="document-card" tabindex="0" role="button" aria-label="Open document: API Rate Limiting RFC"
+      data-document-id="doc-004"
+      data-title="API Rate Limiting — RFC 0047"
+      data-person="Daniel Park · Platform Eng"
+      data-subject="Engineering"
+      data-content="Proposal for a tiered rate-limiting model using sliding window counters in Redis. Covers burst allowance, client fingerprinting, abuse detection thresholds, and rollout plan by tenant tier.">
+      <div class="card-type">Engineering</div>
+      <div class="title">API Rate Limiting — RFC 0047</div>
+      <div class="person">Daniel Park · Platform Eng</div>
+      <div class="subject">Engineering</div>
+      <div class="card-divider"></div>
+      <div class="content">Proposal for a tiered rate-limiting model using sliding window counters in Redis. Covers burst allowance, client fingerprinting, and rollout plan.</div>
+      <div class="card-footer">
+        <span class="card-date">May 3, 2026</span>
+        <span class="card-arrow" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2.5 5h5M5 2.5l2.5 2.5L5 7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </div>
+    </article>
+
+    <article class="document-card" tabindex="0" role="button" aria-label="Open document: User Research Synthesis"
+      data-document-id="doc-005"
+      data-title="User Research Synthesis — Onboarding"
+      data-person="Priya Nair · UX Research"
+      data-subject="Research"
+      data-content="Synthesis of 24 moderated sessions exploring onboarding friction. Key finding: 62% of drop-off occurs at the workspace setup step. Recommendations include progressive disclosure and inline walkthroughs.">
+      <div class="card-type">Research</div>
+      <div class="title">User Research Synthesis — Onboarding</div>
+      <div class="person">Priya Nair · UX Research</div>
+      <div class="subject">Research</div>
+      <div class="card-divider"></div>
+      <div class="content">Synthesis of 24 moderated sessions. Key finding: 62% of drop-off occurs at workspace setup. Includes progressive disclosure recommendations.</div>
+      <div class="card-footer">
+        <span class="card-date">Apr 29, 2026</span>
+        <span class="card-arrow" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2.5 5h5M5 2.5l2.5 2.5L5 7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </div>
+    </article>
+
+    <article class="document-card" tabindex="0" role="button" aria-label="Open document: GTM Playbook"
+      data-document-id="doc-006"
+      data-title="GTM Playbook — Enterprise Segment"
+      data-person="Leo Santos · Head of Sales"
+      data-subject="Sales"
+      data-content="Go-to-market playbook for the enterprise segment launch. Covers ICP definition, outbound sequencing, champion-building frameworks, pricing tiers, and competitive objection handling scripts.">
+      <div class="card-type">Sales</div>
+      <div class="title">GTM Playbook — Enterprise Segment</div>
+      <div class="person">Leo Santos · Head of Sales</div>
+      <div class="subject">Sales</div>
+      <div class="card-divider"></div>
+      <div class="content">Go-to-market playbook covering ICP definition, outbound sequencing, champion-building frameworks, and competitive objection handling.</div>
+      <div class="card-footer">
+        <span class="card-date">Apr 22, 2026</span>
+        <span class="card-arrow" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2.5 5h5M5 2.5l2.5 2.5L5 7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+      </div>
+    </article>
+
+  </div>
+</main>
+
+<!-- APPLE PREVIEW FEATURE v1.0 — POPUP ELEMENT -->
+<!-- This element is managed entirely by JS below. One instance, reused. -->
+<div id="apple-hover-preview" role="tooltip" aria-live="polite" aria-atomic="true"></div>
+
+
+<!-- APPLE PREVIEW FEATURE v1.0 — JAVASCRIPT -->
+<script>
+/**
+ * Apple-style hover preview for document cards.
+ *
+ * @module ApplePreview
+ * @version 1.0.0
+ *
+ * Emergency kill-switch:
+ *   window.__disableApplePreview = true;
+ */
+(function ApplePreview() {
+  'use strict';
+
+  // ── Kill-switch ─────────────────────────────────────────────────
+  if (window.__disableApplePreview === true) return;
+
+  // ── Touch device guard — disable entirely on touch-only devices ──
+  if (!window.matchMedia('(hover: hover)').matches) return;
+
+  // ── Constants ────────────────────────────────────────────────────
+  const SELECTORS   = '.document-card, .doc-card, [data-card]';
+  const HOVER_DELAY = 100;   // ms before preview renders (HIG recommendation)
+  const EDGE_MARGIN = 20;    // px — reposition if this close to viewport edge
+  const OFFSET_X    = 14;    // px from cursor
+  const OFFSET_Y    = 10;
+  const MAX_CHARS   = 120;   // content preview truncation
+  const IS_DEV      = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+
+  /** @type {HTMLElement} */
+  const popup = document.getElementById('apple-hover-preview');
+
+  /** @type {number|null} */
+  let hoverTimer = null;
+
+  /** @type {boolean} */
+  let isVisible = false;
+
+  /** @type {{x: number, y: number}} */
+  let lastMouse = { x: 0, y: 0 };
+
+  // ── Helpers ──────────────────────────────────────────────────────
+
+  /**
+   * Silent dev-only logger. Never throws, never logs in production.
+   * @param {...*} args
+   */
+  function log(...args) {
+    if (IS_DEV) console.debug('[ApplePreview]', ...args);
+  }
+
+  /**
+   * Truncate a string to maxLen characters, appending ellipsis if truncated.
+   * @param {string} str
+   * @param {number} maxLen
+   * @returns {string}
+   */
+  function truncate(str, maxLen) {
+    if (!str || str.length <= maxLen) return str ?? '';
+    return str.slice(0, maxLen).trimEnd() + '…';
+  }
+
+  /**
+   * Safely escape HTML to prevent XSS in data attributes.
+   * @param {string} unsafe
+   * @returns {string}
+   */
+  function escapeHtml(unsafe) {
+    return String(unsafe)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /**
+   * Extract field from a card element. Looks at data-* attribute first,
+   * then falls back to named child selector, then returns null.
+   * @param {HTMLElement} card
+   * @param {string} field  — e.g. 'title', 'person', 'subject', 'content'
+   * @returns {string|null}
+   */
+  function extractField(card, field) {
+    // 1. data-{field} attribute (cleanest API)
+    const attr = card.dataset?.[field];
+    if (attr) return attr.trim();
+
+    // 2. Child element selectors (common class naming conventions)
+    const selectors = {
+      title:   '.title, h3, .card-header',
+      person:  '.person, .author',
+      subject: '.subject, .topic',
+      content: '.content, .description, p',
+    };
+
+    const sel = selectors[field];
+    if (!sel) return null;
+
+    const el = card.querySelector(sel);
+    return el?.textContent?.trim() ?? null;
+  }
+
+  /**
+   * Build the popup's innerHTML from a card element.
+   * Shows a loading skeleton while content loads (graceful).
+   * @param {HTMLElement} card
+   * @returns {string} HTML string
+   */
+  function buildPreviewHTML(card) {
+    const title   = escapeHtml(extractField(card, 'title')   ?? 'Untitled');
+    const person  = escapeHtml(extractField(card, 'person')  ?? 'Unknown');
+    const subject = escapeHtml(extractField(card, 'subject') ?? 'General');
+    const raw     = extractField(card, 'content') ?? 'No preview available';
+    const content = escapeHtml(truncate(raw, MAX_CHARS));
+
+    // card-type / category for the eyebrow
+    const typeEl  = card.querySelector('.card-type');
+    const eyebrow = typeEl ? escapeHtml(typeEl.textContent.trim()) : 'Document';
+
+    return `
+      <div class="prev-eyebrow">${eyebrow}</div>
+      <div class="prev-title">${title}</div>
+      <div class="prev-person">${person}</div>
+      <div class="prev-subject">${subject}</div>
+      <div class="prev-divider"></div>
+      <div class="prev-content">${content}</div>
+    `.trim();
+  }
+
+  /**
+   * Position the popup near the cursor, clamped to viewport edges.
+   * Repositions above the cursor if not enough space below.
+   * @param {number} mouseX
+   * @param {number} mouseY
+   */
+  function positionPopup(mouseX, mouseY) {
+    const { offsetWidth: pw, offsetHeight: ph } = popup;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    let x = mouseX + OFFSET_X;
+    let y = mouseY + OFFSET_Y;
+    let above = false;
+
+    // Clamp right edge
+    if (x + pw > vw - EDGE_MARGIN) {
+      x = mouseX - pw - OFFSET_X;
+    }
+    // Clamp left edge
+    if (x < EDGE_MARGIN) {
+      x = EDGE_MARGIN;
+    }
+    // Reposition above cursor if not enough space below
+    if (y + ph > vh - EDGE_MARGIN) {
+      y = mouseY - ph - OFFSET_Y;
+      above = true;
+    }
+    // Clamp top edge
+    if (y < EDGE_MARGIN) {
+      y = EDGE_MARGIN;
+    }
+
+    popup.classList.toggle('above', above);
+    popup.style.left = `${Math.round(x)}px`;
+    popup.style.top  = `${Math.round(y)}px`;
+  }
+
+  // ── Core handlers ────────────────────────────────────────────────
+
+  /**
+   * Show the preview popup for a given card.
+   * Called after HOVER_DELAY ms.
+   * @param {HTMLElement} card
+   */
+  function showPreview(card) {
+    if (window.__disableApplePreview === true) return;
+
+    try {
+      popup.innerHTML = buildPreviewHTML(card);
+    } catch (e) {
+      log('buildPreviewHTML error', e);
+      return;
+    }
+
+    positionPopup(lastMouse.x, lastMouse.y);
+
+    // Force reflow before adding .visible so transition fires
+    popup.getBoundingClientRect();
+    popup.classList.add('visible');
+    isVisible = true;
+
+    log('preview shown for', card.dataset?.documentId ?? card.className);
+  }
+
+  /** Hide and reset the popup. */
+  function hidePreview() {
+    popup.classList.remove('visible');
+    isVisible = false;
+    clearTimeout(hoverTimer);
+    hoverTimer = null;
+  }
+
+  // ── Event delegation on document.body ────────────────────────────
+  // Using delegation means dynamically added cards work automatically.
+
+  document.body.addEventListener('mouseover', (e) => {
+    if (window.__disableApplePreview === true) return;
+
+    const card = e.target?.closest?.(SELECTORS);
+    if (!card) return;
+
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => showPreview(card), HOVER_DELAY);
+  }, { passive: true });
+
+  document.body.addEventListener('mousemove', (e) => {
+    lastMouse.x = e.clientX;
+    lastMouse.y = e.clientY;
+
+    // Continuously update position while hovered
+    if (isVisible) {
+      positionPopup(e.clientX, e.clientY);
+    }
+  }, { passive: true });
+
+  document.body.addEventListener('mouseleave', (e) => {
+    // Only hide if leaving a card or leaving the document
+    const card = e.target?.closest?.(SELECTORS);
+    if (card || e.target === document.body) hidePreview();
+  }, { passive: true, capture: true });
+
+  document.body.addEventListener('mouseout', (e) => {
+    const card = e.target?.closest?.(SELECTORS);
+    if (!card) return;
+
+    // Hide when leaving this card (relatedTarget is outside the card)
+    if (!card.contains(e.relatedTarget)) {
+      hidePreview();
+    }
+  }, { passive: true });
+
+  // Scroll hides preview (prevents stale positioning)
+  window.addEventListener('scroll', hidePreview, { passive: true });
+
+  // ── MutationObserver — handles dynamically added cards ────────────
+  const observer = new MutationObserver((mutations) => {
+    // Cards added to DOM automatically work via event delegation.
+    // This observer is here if we need card-specific enhancements later.
+    for (const m of mutations) {
+      for (const node of m.addedNodes) {
+        if (node.nodeType !== 1) continue;
+        if (node.matches?.(SELECTORS) || node.querySelector?.(SELECTORS)) {
+          log('new card(s) detected via MutationObserver');
+        }
+      }
+    }
+  });
+
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  // ── Cleanup on page hide (SPA-safe) ──────────────────────────────
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hidePreview();
+  });
+
+  log('initialized — kill-switch: window.__disableApplePreview = true');
+
+})(); // end IIFE
+</script>
+
+</body>
+</html>

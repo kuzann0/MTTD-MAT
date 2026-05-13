@@ -1,0 +1,46 @@
+{
+  "docId": "DOC_000018",
+  "filename": "Test If This Version Is Working_PREVIEW CONTENT FEATURE TEST.pdf",
+  "uploadedDate": "2026-05-13T06:00:21.722Z",
+  "person": "Edit Feature Test #1",
+  "subject": "Edit Feature Test #1",
+  "remarks": "Edit Feature Test #1",
+  "label": "Update Label ‼️‼️",
+  "color": "#FF922B",
+  "fileType": "pdf",
+  "filePath": "D:\\yush\\DocTrack\\v2\\backend\\storage\\documents\\DOC_000018_Test If This Version Is Working_PREVIEW CONTENT FEATURE TEST.pdf",
+  "edits": [
+    {
+      "timestamp": "2026-05-13T06:01:58.766Z",
+      "changes": [
+        {
+          "field": "person",
+          "oldValue": "Test If This Version Is Working",
+          "newValue": "Edit Feature Test #1"
+        },
+        {
+          "field": "subject",
+          "oldValue": "Test If This Version Is Working",
+          "newValue": "Edit Feature Test #1"
+        },
+        {
+          "field": "remarks",
+          "oldValue": "Test If This Version Is Working",
+          "newValue": "Edit Feature Test #1"
+        },
+        {
+          "field": "label",
+          "oldValue": "Pending",
+          "newValue": "Update Label ‼️‼️"
+        },
+        {
+          "field": "color",
+          "oldValue": "#FF6B6B",
+          "newValue": "#FF922B"
+        }
+      ]
+    }
+  ],
+  "isArchived": true,
+  "archivedDate": "2026-05-13T06:02:13.437Z"
+}

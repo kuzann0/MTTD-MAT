@@ -1,0 +1,133 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--button-min-height);
+  padding: var(--button-padding);
+  border-radius: var(--button-radius);
+  border: none;
+  font-family: var(--font);
+  font-size: 0.95rem;
+  font-weight: 590;
+  letter-spacing: -0.2px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--apple-blue);
+  outline-offset: 2px;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+/* Primary Button */
+.btn-primary {
+  background: var(--apple-blue);
+  color: white;
+  box-shadow: var(--button-shadow);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--apple-blue-hover);
+  box-shadow: var(--button-shadow-hover);
+}
+
+.btn-primary:active {
+  background: var(--apple-blue-active);
+}
+
+/* Secondary Button */
+.btn-secondary {
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--c-label);
+  box-shadow: none;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="dark"] .btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Outline Button */
+.btn-outline {
+  background: transparent;
+  color: var(--apple-blue);
+  border: 0.5px solid var(--apple-blue);
+  box-shadow: none;
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: var(--apple-blue-bg);
+}
+
+/* Ghost Button */
+.btn-ghost {
+  background: transparent;
+  color: var(--apple-blue);
+  border: none;
+  box-shadow: none;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--apple-blue-bg);
+}
+
+/* Disabled State */
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn-primary:disabled {
+  background: var(--apple-blue-disabled);
+}
+
+/* Destructive Button */
+.btn-destructive {
+  background: #FF3B30;
+  color: white;
+  box-shadow: 0 2px 8px rgba(255, 59, 48, 0.3);
+}
+
+.btn-destructive:hover:not(:disabled) {
+  background: #e63939;
+  box-shadow: 0 4px 12px rgba(255, 59, 48, 0.4);
+}
+
+.btn-destructive:active {
+  background: #d62e26;
+}
+
+/* Success Button */
+.btn-success {
+  background: #34c759;
+  color: white;
+  box-shadow: 0 2px 8px rgba(52, 199, 89, 0.3);
+}
+
+.btn-success:hover:not(:disabled) {
+  background: #2db84d;
+  box-shadow: 0 4px 12px rgba(52, 199, 89, 0.4);
+}
+
+@media (max-width: 768px) {
+  .btn {
+    min-height: 44px;
+    padding: 10px 20px;
+    font-size: 0.9rem;
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "docId": "DOC_000005",
+  "filename": "Yush_FILE TEST 1.docx",
+  "uploadedDate": "2026-04-22T23:37:03.176Z",
+  "person": "Yush",
+  "subject": "Yush",
+  "remarks": "Reviewed and found no mistakes.",
+  "label": "Approved ✅✅✅",
+  "color": "#51CF66",
+  "fileType": "docx",
+  "filePath": "D:\\yush\\MAT\\v1_mat_sys\\v1_mat_sys\\backend\\storage\\documents\\DOC_000005_Yush_FILE TEST 1.docx",
+  "edits": [
+    {
+      "timestamp": "2026-04-22T23:39:47.683Z",
+      "changes": [
+        {
+          "field": "remarks",
+          "oldValue": "Yush",
+          "newValue": "Reviewed and found no mistakes."
+        },
+        {
+          "field": "label",
+          "oldValue": "Pending",
+          "newValue": "Approved ✅✅✅"
+        },
+        {
+          "field": "color",
+          "oldValue": "#FF6B6B",
+          "newValue": "#51CF66"
+        }
+      ]
+    }
+  ],
+  "isArchived": true,
+  "archivedDate": "2026-05-12T19:54:08.175Z"
+}

@@ -1,0 +1,272 @@
+/* Apple Design System + Enterprise-grade styling */
+:root {
+  --r-card: 14px;
+  --r-prev: 20px;
+  --spring: cubic-bezier(0.2, 0.9, 0.4, 1.1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.documentCard {
+  background: var(--c-card);
+  border-radius: var(--r-card);
+  padding: 18px 20px 16px;
+  cursor: pointer;
+  position: relative;
+  box-shadow: var(--shadow-card);
+  outline: 0.5px solid rgba(0, 0, 0, 0.06);
+  outline-offset: -0.5px;
+  transition: transform 0.22s var(--spring), box-shadow 0.22s var(--ease-out), outline-color 0.18s ease, background-color 0.18s ease;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+html[data-theme="dark"] .documentCard {
+  outline-color: rgba(255, 255, 255, 0.08);
+}
+
+@media (hover: hover) {
+  .documentCard:hover {
+    transform: scale(1.012);
+    box-shadow: var(--shadow-hov);
+    outline-color: rgba(0, 0, 0, 0.12);
+    background-color: rgba(255, 255, 255, 1);
+  }
+  html[data-theme="dark"] .documentCard:hover {
+    outline-color: rgba(255, 255, 255, 0.14);
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+}
+
+.documentCard:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--c-accent), 0 0 0 5px rgba(0, 122, 255, 0.2);
+}
+
+.documentCard:active {
+  transform: scale(0.985);
+  transition-duration: 0.08s;
+}
+
+.cardType {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--c-accent);
+  margin-bottom: 4px;
+  opacity: 0.85;
+}
+
+.title {
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+  line-height: 1.28;
+  color: var(--c-label);
+}
+
+.person {
+  font-size: 0.78rem;
+  font-weight: 460;
+  color: var(--c-secondary);
+  letter-spacing: -0.1px;
+}
+
+.subject {
+  font-size: 0.72rem;
+  font-weight: 450;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--c-tertiary);
+}
+
+.cardDivider {
+  height: 0.5px;
+  background: rgba(0, 0, 0, 0.06);
+  margin: 6px 0 8px;
+}
+
+html[data-theme="dark"] .cardDivider {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.content {
+  font-size: 0.82rem;
+  font-weight: 420;
+  line-height: 1.42;
+  color: var(--c-body);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cardFooter {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+}
+
+.cardDate {
+  font-size: 0.7rem;
+  color: var(--c-tertiary);
+  font-weight: 440;
+}
+
+.cardArrow {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, transform 0.15s ease;
+  color: var(--c-secondary);
+}
+
+html[data-theme="dark"] .cardArrow {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.cardArrow svg {
+  display: block;
+  width: 10px;
+  height: 10px;
+}
+
+@media (hover: hover) {
+  .documentCard:hover .cardArrow {
+    background: rgba(0, 122, 255, 0.1);
+    transform: translateX(2px);
+    color: var(--c-accent);
+  }
+}
+
+.cardActions {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.documentCard:hover .cardActions {
+  opacity: 1;
+}
+
+.actionBtn {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  border: none;
+  border-radius: 20px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: white;
+  transition: all 0.15s;
+}
+
+.actionBtn:hover {
+  background: var(--c-accent);
+  transform: scale(1.05);
+}
+
+html[data-theme="dark"] .actionBtn {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* ── Hover Preview Popup (Apple style) ── */
+.previewPopup {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  width: 260px;
+  padding: 16px 18px;
+  border-radius: var(--r-prev);
+  background: var(--c-preview-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: var(--shadow-prev);
+  opacity: 0;
+  transform: scale(0.96) translateY(4px);
+  transition: opacity 0.18s var(--ease-out), transform 0.22s var(--spring);
+}
+
+html[data-theme="dark"] .previewPopup {
+  background: rgba(28, 28, 30, 0.94);
+  backdrop-filter: blur(25px) saturate(200%);
+}
+
+.visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.above {
+  transform-origin: bottom center;
+}
+
+.prevEyebrow {
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--c-accent);
+  margin-bottom: 7px;
+  opacity: 0.85;
+}
+
+.prevTitle {
+  font-size: 0.93rem;
+  font-weight: 590;
+  letter-spacing: -0.2px;
+  line-height: 1.28;
+  color: var(--c-label);
+  margin-bottom: 5px;
+}
+
+.prevPerson {
+  font-size: 0.78rem;
+  font-weight: 450;
+  color: var(--c-secondary);
+  letter-spacing: -0.1px;
+  margin-bottom: 2px;
+}
+
+.prevDivider {
+  height: 0.5px;
+  background: rgba(0, 0, 0, 0.07);
+  margin: 8px 0;
+}
+
+html[data-theme="dark"] .prevDivider {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.prevContent {
+  font-size: 0.78rem;
+  font-weight: 420;
+  line-height: 1.45;
+  color: var(--c-body);
+}
+
+@media (max-width: 768px) {
+  .documentCard {
+    padding: 14px 16px 12px;
+  }
+  .cardActions {
+    opacity: 1;
+  }
+  .actionBtn {
+    background: rgba(0, 0, 0, 0.5);
+  }
+}

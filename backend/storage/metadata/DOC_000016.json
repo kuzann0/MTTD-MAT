@@ -1,0 +1,31 @@
+{
+  "docId": "DOC_000016",
+  "filename": "Yuro Kino_Comment PDF Preview Testing.pdf",
+  "uploadedDate": "2026-04-23T01:46:06.852Z",
+  "person": "Yuro Kino",
+  "subject": "Archive Test",
+  "remarks": "",
+  "label": "Pending",
+  "color": "#FFD93D",
+  "fileType": "pdf",
+  "filePath": "D:\\yush\\MAT\\v1_mat_sys\\v1_mat_sys\\backend\\storage\\documents\\DOC_000016_Yuro Kino_Comment PDF Preview Testing.pdf",
+  "edits": [
+    {
+      "timestamp": "2026-04-23T01:46:30.237Z",
+      "changes": [
+        {
+          "field": "remarks",
+          "oldValue": "Archive Test",
+          "newValue": ""
+        },
+        {
+          "field": "color",
+          "oldValue": "#FF6B6B",
+          "newValue": "#FFD93D"
+        }
+      ]
+    }
+  ],
+  "isArchived": true,
+  "archivedDate": "2026-04-23T02:35:10.144Z"
+}

@@ -1,0 +1,41 @@
+{
+  "docId": "DOC_000017",
+  "filename": "Kozmos _Colors.pdf",
+  "uploadedDate": "2026-04-23T02:35:52.551Z",
+  "person": "Kozmos ",
+  "subject": "Preview Test Again",
+  "remarks": "Mock Data Binding Test - Working",
+  "label": "IN FLAMES 🔥‼️🔥",
+  "color": "#FF922B",
+  "fileType": "pdf",
+  "filePath": "D:\\yush\\MAT\\Version Control\\v2_archive_feature_working\\backend\\storage\\documents\\DOC_000017_Kozmos _Colors.pdf",
+  "edits": [
+    {
+      "timestamp": "2026-04-23T02:37:12.866Z",
+      "changes": [
+        {
+          "field": "label",
+          "oldValue": "Pending",
+          "newValue": "IN FLAMES 🔥‼️🔥"
+        },
+        {
+          "field": "color",
+          "oldValue": "#FF6B6B",
+          "newValue": "#FF922B"
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-04-23T02:37:52.329Z",
+      "changes": [
+        {
+          "field": "remarks",
+          "oldValue": "Preview Test Again",
+          "newValue": "Mock Data Binding Test - Working"
+        }
+      ]
+    }
+  ],
+  "isArchived": true,
+  "archivedDate": "2026-04-23T02:37:20.179Z"
+}

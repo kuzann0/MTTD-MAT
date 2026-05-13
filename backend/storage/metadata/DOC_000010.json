@@ -1,0 +1,31 @@
+{
+  "docId": "DOC_000010",
+  "filename": "Neil Minoa_Charts and Stuff.docx",
+  "uploadedDate": "2026-04-23T00:07:57.658Z",
+  "person": "Neil Minoa",
+  "subject": "Chart and Stuff",
+  "remarks": "Preview Test",
+  "label": "Approved ✅✅✅",
+  "color": "#51CF66",
+  "fileType": "docx",
+  "filePath": "D:\\yush\\MAT\\v1_mat_sys\\v1_mat_sys\\backend\\storage\\documents\\DOC_000010_Neil Minoa_Charts and Stuff.docx",
+  "edits": [
+    {
+      "timestamp": "2026-04-23T00:08:22.183Z",
+      "changes": [
+        {
+          "field": "label",
+          "oldValue": "Pending",
+          "newValue": "Approved ✅✅✅"
+        },
+        {
+          "field": "color",
+          "oldValue": "#FF6B6B",
+          "newValue": "#51CF66"
+        }
+      ]
+    }
+  ],
+  "isArchived": true,
+  "archivedDate": "2026-04-23T00:13:59.684Z"
+}

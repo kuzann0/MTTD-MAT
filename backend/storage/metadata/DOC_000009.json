@@ -1,0 +1,29 @@
+{
+  "docId": "DOC_000009",
+  "filename": "Kuzano Miyamoto_Charts and Stuff.docx",
+  "uploadedDate": "2026-04-23T00:01:45.588Z",
+  "person": "Kuzano Miyamoto",
+  "subject": "Charts and Stuff",
+  "remarks": "",
+  "label": "‼️  IMPORTANT",
+  "color": "#FF6B6B",
+  "fileType": "docx",
+  "filePath": "D:\\yush\\MAT\\v1_mat_sys\\v1_mat_sys\\backend\\storage\\documents\\DOC_000009_Kuzano Miyamoto_Charts and Stuff.docx",
+  "edits": [
+    {
+      "timestamp": "2026-04-23T00:02:47.919Z",
+      "changes": [
+        {
+          "field": "remarks",
+          "oldValue": "Preview Test",
+          "newValue": ""
+        },
+        {
+          "field": "label",
+          "oldValue": "Pending",
+          "newValue": "‼️  IMPORTANT"
+        }
+      ]
+    }
+  ]
+}

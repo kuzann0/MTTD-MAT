@@ -1,0 +1,36 @@
+{
+  "docId": "DOC_000015",
+  "filename": "ARCHIVED #10_Charts and Stuff.pdf",
+  "uploadedDate": "2026-04-23T01:39:26.723Z",
+  "person": "ARCHIVED #10",
+  "subject": "ARCHIVED #10",
+  "remarks": "",
+  "label": "URGENT ‼️‼️‼️‼️‼️",
+  "color": "#FF922B",
+  "fileType": "pdf",
+  "filePath": "D:\\yush\\MAT\\v1_mat_sys\\v1_mat_sys\\backend\\storage\\documents\\DOC_000015_ARCHIVED #10_Charts and Stuff.pdf",
+  "edits": [
+    {
+      "timestamp": "2026-04-23T01:39:53.563Z",
+      "changes": [
+        {
+          "field": "remarks",
+          "oldValue": "ARCHIVED #10 TESTING",
+          "newValue": ""
+        },
+        {
+          "field": "label",
+          "oldValue": "Pending",
+          "newValue": "URGENT ‼️‼️‼️‼️‼️"
+        },
+        {
+          "field": "color",
+          "oldValue": "#FF6B6B",
+          "newValue": "#FF922B"
+        }
+      ]
+    }
+  ],
+  "isArchived": true,
+  "archivedDate": "2026-04-23T01:40:02.471Z"
+}

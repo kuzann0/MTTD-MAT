@@ -1,0 +1,35 @@
+{
+  "docId": "DOC_000001",
+  "filename": "John Smith_test.docx",
+  "uploadedDate": "2026-04-12T13:17:58.860Z",
+  "person": "John Smith",
+  "subject": "Employee File - Initial Upload",
+  "remarks": "",
+  "label": "Approved",
+  "color": "#51CF66",
+  "fileType": "docx",
+  "filePath": "C:\\Users\\User\\Downloads\\Monitoring and Tracking\\backend\\storage\\documents\\DOC_000001_John Smith_test.docx",
+  "edits": [
+    {
+      "timestamp": "2026-04-12T13:19:42.820Z",
+      "changes": [
+        {
+          "field": "remarks",
+          "oldValue": "Test document for system validation",
+          "newValue": ""
+        },
+        {
+          "field": "label",
+          "oldValue": "Pending",
+          "newValue": "Approved"
+        },
+        {
+          "field": "color",
+          "oldValue": "#FF6B6B",
+          "newValue": "#51CF66"
+        }
+      ]
+    }
+  ],
+  "isArchived": false
+}

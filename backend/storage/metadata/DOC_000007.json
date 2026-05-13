@@ -1,0 +1,31 @@
+{
+  "docId": "DOC_000007",
+  "filename": "Futori Musashi_FILE TEST 1.docx",
+  "uploadedDate": "2026-04-22T23:49:24.135Z",
+  "person": "Futori Musashi",
+  "subject": "File Test #2",
+  "remarks": "",
+  "label": "Suspended 🚫🚫🚫⛔",
+  "color": "#FF6B6B",
+  "fileType": "docx",
+  "filePath": "D:\\yush\\MAT\\v1_mat_sys\\v1_mat_sys\\backend\\storage\\documents\\DOC_000007_Futori Musashi_FILE TEST 1.docx",
+  "edits": [
+    {
+      "timestamp": "2026-04-22T23:50:07.004Z",
+      "changes": [
+        {
+          "field": "remarks",
+          "oldValue": "File Test #2",
+          "newValue": ""
+        },
+        {
+          "field": "label",
+          "oldValue": "Pending",
+          "newValue": "Suspended 🚫🚫🚫⛔"
+        }
+      ]
+    }
+  ],
+  "isArchived": true,
+  "archivedDate": "2026-04-22T23:50:18.497Z"
+}
