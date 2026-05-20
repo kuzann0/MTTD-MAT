@@ -1,0 +1,2027 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* â”€â”€â”€ Reset & Variables â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #f5f5f7;
+      --surface:     #ffffff;
+      --surface-2:   #f5f5f7;
+      --surface-3:   #e8e8ed;
+      --border:      rgba(0,0,0,0.08);
+      --border-md:   rgba(0,0,0,0.12);
+      --text-1:      #1d1d1f;
+      --text-2:      #515154;
+      --text-3:      #86868b;
+      --accent:      #0071e3;
+      --accent-hover:#0077ed;
+      --accent-light: rgba(0,113,227,0.08);
+      --danger:      #ff3b30;
+      --success:     #30d158;
+      --warning:     #ff9f0a;
+      --radius-sm:   8px;
+      --radius:      12px;
+      --radius-lg:   16px;
+      --radius-xl:   20px;
+      --shadow-sm:   0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow:      0 4px 16px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
+      --shadow-lg:   0 20px 60px rgba(0,0,0,0.12), 0 4px 16px rgba(0,0,0,0.06);
+      --font:        'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono:        'Geist Mono', 'SF Mono', monospace;
+      --sidebar-w:   240px;
+      --topbar-h:    56px;
+      --transition:  0.2s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text-1);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* â”€â”€â”€ Layout â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    #app { display: flex; height: 100vh; overflow: hidden; }
+
+    /* â”€â”€â”€ Sidebar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 20px 0;
+      margin-bottom: 28px;
+    }
+
+    .sidebar-logo-icon {
+      width: 32px; height: 32px;
+      background: var(--text-1);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .sidebar-logo-icon svg { width: 16px; height: 16px; }
+
+    .sidebar-logo-text {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      color: var(--text-1);
+    }
+
+    .sidebar-section {
+      padding: 0 12px;
+      margin-bottom: 4px;
+    }
+
+    .sidebar-section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-3);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0 8px 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+      user-select: none;
+      margin-bottom: 2px;
+    }
+
+    .nav-item svg { width: 16px; height: 16px; opacity: 0.7; flex-shrink: 0; }
+    .nav-item:hover { background: var(--surface-3); color: var(--text-1); }
+    .nav-item.active { background: var(--accent-light); color: var(--accent); }
+    .nav-item.active svg { opacity: 1; }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--surface-3);
+      color: var(--text-3);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-family: var(--mono);
+    }
+
+    .nav-item.active .nav-badge {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .sidebar-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 20px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .realtime-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      font-size: 12px;
+      color: var(--text-3);
+      font-weight: 500;
+    }
+
+    .realtime-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--text-3);
+      transition: background var(--transition);
+    }
+
+    .realtime-dot.connected { background: var(--success); box-shadow: 0 0 6px rgba(48,209,88,0.5); }
+    .realtime-dot.connecting { background: var(--warning); animation: pulse 1.2s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* â”€â”€â”€ Main Content â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    /* â”€â”€â”€ Topbar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .topbar {
+      height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 24px;
+      background: rgba(255,255,255,0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .page-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      font-family: var(--font);
+      cursor: pointer;
+      border: none;
+      transition: all var(--transition);
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .btn svg { width: 14px; height: 14px; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,113,227,0.3); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-2);
+      border: 1px solid var(--border-md);
+    }
+    .btn-ghost:hover { background: var(--surface-3); color: var(--text-1); border-color: var(--border-md); }
+
+    .btn-icon {
+      padding: 7px;
+      background: transparent;
+      color: var(--text-2);
+      border: 1px solid var(--border-md);
+      border-radius: var(--radius-sm);
+    }
+    .btn-icon:hover { background: var(--surface-3); color: var(--text-1); }
+    .btn-icon.active { background: var(--accent-light); color: var(--accent); border-color: transparent; }
+
+    /* â”€â”€â”€ Search Bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 360px;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px; height: 14px;
+      color: var(--text-3);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px 0 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-md);
+      background: var(--surface-2);
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--text-1);
+      outline: none;
+      transition: all var(--transition);
+    }
+
+    .search-input::placeholder { color: var(--text-3); }
+    .search-input:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,113,227,0.12);
+    }
+
+    /* â”€â”€â”€ Filter Bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .filter-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-3);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      margin-right: 4px;
+    }
+
+    .filter-input {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border-md);
+      background: var(--surface-2);
+      font-family: var(--font);
+      font-size: 12px;
+      color: var(--text-1);
+      outline: none;
+      transition: all var(--transition);
+      min-width: 120px;
+    }
+
+    .filter-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0,113,227,0.1);
+      background: var(--surface);
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border-md);
+      background: var(--surface-2);
+      color: var(--text-2);
+      white-space: nowrap;
+      transition: all var(--transition);
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .filter-sep {
+      width: 1px; height: 20px;
+      background: var(--border);
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+
+    /* â”€â”€â”€ Content Area â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .content::-webkit-scrollbar { width: 6px; }
+    .content::-webkit-scrollbar-track { background: transparent; }
+    .content::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 3px; }
+
+    /* â”€â”€â”€ Document Grid â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .doc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* â”€â”€â”€ Document Card (Grid) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .doc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      cursor: pointer;
+      transition: all var(--transition);
+      animation: fadeIn 0.3s ease both;
+      position: relative;
+    }
+
+    .doc-card:hover {
+      border-color: var(--border-md);
+      box-shadow: var(--shadow);
+      transform: translateY(-2px);
+    }
+
+    .doc-card:active { transform: translateY(0); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .doc-card-thumb {
+      height: 120px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .doc-card-thumb img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+
+    .doc-card-thumb .file-icon {
+      width: 40px; height: 40px;
+      opacity: 0.4;
+    }
+
+    .doc-card-thumb .file-type-badge {
+      position: absolute;
+      bottom: 8px; right: 8px;
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .doc-card-body { padding: 14px; }
+
+    .doc-card-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+      letter-spacing: -0.1px;
+    }
+
+    .doc-card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .doc-card-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--text-3);
+    }
+
+    .doc-card-meta-row svg { width: 11px; height: 11px; flex-shrink: 0; }
+
+    .doc-card-label {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .doc-card-archived-badge {
+      position: absolute;
+      top: 10px; left: 10px;
+      background: rgba(0,0,0,0.55);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+    }
+
+    /* â”€â”€â”€ Document Row (List) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .doc-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: all var(--transition);
+      animation: fadeIn 0.3s ease both;
+    }
+
+    .doc-row:hover {
+      border-color: var(--border-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .doc-row-icon {
+      width: 36px; height: 36px;
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .doc-row-icon svg { width: 18px; height: 18px; opacity: 0.5; }
+
+    .doc-row-info { flex: 1; min-width: 0; }
+
+    .doc-row-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .doc-row-sub {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .doc-row-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .doc-row-label {
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .doc-row-date {
+      font-size: 11.5px;
+      color: var(--text-3);
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
+
+    /* â”€â”€â”€ Empty State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 24px;
+      text-align: center;
+      color: var(--text-3);
+    }
+
+    .empty-state svg {
+      width: 48px; height: 48px;
+      margin-bottom: 16px;
+      opacity: 0.35;
+    }
+
+    .empty-state h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-2);
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      line-height: 1.5;
+      max-width: 280px;
+    }
+
+    /* â”€â”€â”€ Upload Drop Zone â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .upload-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .upload-overlay.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .upload-dialog {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      width: 480px;
+      max-width: 95vw;
+      box-shadow: var(--shadow-lg);
+      transform: scale(0.96);
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    .upload-overlay.visible .upload-dialog {
+      transform: scale(1);
+    }
+
+    .upload-dialog h2 {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      margin-bottom: 4px;
+    }
+
+    .upload-dialog .subtitle {
+      font-size: 13px;
+      color: var(--text-3);
+      margin-bottom: 20px;
+    }
+
+    .drop-zone {
+      border: 2px dashed var(--border-md);
+      border-radius: var(--radius);
+      padding: 40px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+    }
+
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .drop-zone svg { width: 32px; height: 32px; color: var(--text-3); margin-bottom: 12px; }
+    .drop-zone.drag-over svg { color: var(--accent); }
+    .drop-zone p { font-size: 13px; color: var(--text-2); }
+    .drop-zone span { font-size: 12px; color: var(--text-3); display: block; margin-top: 4px; }
+
+    .upload-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-group.full { grid-column: 1/-1; }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+      letter-spacing: 0.02em;
+    }
+
+    .field-input {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-md);
+      background: var(--surface-2);
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--text-1);
+      outline: none;
+      transition: all var(--transition);
+    }
+
+    .field-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,113,227,0.12);
+      background: var(--surface);
+    }
+
+    .upload-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 20px;
+      justify-content: flex-end;
+    }
+
+    .upload-progress {
+      height: 3px;
+      background: var(--surface-3);
+      border-radius: 2px;
+      margin-top: 12px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .upload-progress.visible { display: block; }
+
+    .upload-progress-bar {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* â”€â”€â”€ Document Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .modal-overlay.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      width: 860px;
+      max-width: 100%;
+      max-height: calc(100vh - 48px);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      transform: scale(0.97) translateY(8px);
+      transition: transform 0.25s cubic-bezier(0.34,1.4,0.64,1);
+    }
+
+    .modal-overlay.visible .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .modal-header-info { flex: 1; min-width: 0; }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .modal-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-3);
+      flex-wrap: wrap;
+    }
+
+    .modal-meta span { display: flex; align-items: center; gap: 4px; }
+    .modal-meta svg { width: 12px; height: 12px; }
+
+    .modal-close {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--surface-3);
+      border: none;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: background var(--transition);
+    }
+
+    .modal-close:hover { background: var(--border-md); }
+    .modal-close svg { width: 14px; height: 14px; }
+
+    .modal-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .modal-preview {
+      flex: 1;
+      background: var(--surface-2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      min-height: 300px;
+    }
+
+    .modal-preview iframe, .modal-preview img {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      border: none;
+    }
+
+    .modal-preview .no-preview {
+      text-align: center;
+      color: var(--text-3);
+      padding: 40px;
+    }
+
+    .modal-preview .no-preview svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.3; }
+    .modal-preview .no-preview p { font-size: 13px; }
+
+    .modal-sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .modal-sidebar::-webkit-scrollbar { width: 4px; }
+    .modal-sidebar::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 2px; }
+
+    .modal-section {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-section:last-child { border-bottom: none; }
+
+    .modal-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-3);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .meta-field { margin-bottom: 12px; }
+    .meta-field:last-child { margin-bottom: 0; }
+
+    .meta-field-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-3);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .meta-field-value {
+      font-size: 13px;
+      color: var(--text-1);
+      font-weight: 500;
+    }
+
+    .meta-field-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-md);
+      background: var(--surface-2);
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--text-1);
+      outline: none;
+      transition: all var(--transition);
+    }
+
+    .meta-field-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0,113,227,0.12);
+      background: var(--surface);
+    }
+
+    .meta-field-textarea {
+      width: 100%;
+      min-height: 64px;
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-md);
+      background: var(--surface-2);
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--text-1);
+      outline: none;
+      resize: vertical;
+      transition: all var(--transition);
+    }
+
+    .meta-field-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0,113,227,0.12);
+      background: var(--surface);
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .btn-sm {
+      padding: 5px 12px;
+      font-size: 12px;
+      height: 28px;
+      border-radius: 6px;
+    }
+
+    .btn-danger { background: rgba(255,59,48,0.08); color: var(--danger); border: 1px solid rgba(255,59,48,0.2); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+
+    .save-indicator {
+      font-size: 12px;
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: auto;
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .save-indicator.visible { opacity: 1; }
+    .save-indicator svg { width: 13px; height: 13px; }
+
+    /* Update Log */
+    .update-log-entry {
+      font-size: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .update-log-entry:last-child { border-bottom: none; }
+
+    .update-log-time {
+      font-size: 11px;
+      color: var(--text-3);
+      font-family: var(--mono);
+    }
+
+    .update-log-change {
+      color: var(--text-2);
+    }
+
+    .update-log-change strong { color: var(--text-1); }
+
+    /* â”€â”€â”€ Toast â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .toast {
+      background: var(--text-1);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+      max-width: 320px;
+    }
+
+    .toast.success { background: #1a3a23; }
+    .toast.error { background: #3a1a1a; }
+    .toast svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* â”€â”€â”€ Loading â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .loading-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .skeleton {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .skeleton-thumb {
+      height: 120px;
+      background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s ease infinite;
+    }
+
+    .skeleton-body { padding: 14px; }
+
+    .skeleton-line {
+      height: 12px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s ease infinite;
+      margin-bottom: 8px;
+    }
+
+    .skeleton-line.short { width: 60%; }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* â”€â”€â”€ Label Colors â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .label-finance { background: rgba(255,159,10,0.1); color: #b87503; }
+    .label-legal { background: rgba(88,86,214,0.1); color: #5856d6; }
+    .label-hr { background: rgba(48,209,88,0.1); color: #1a8a3d; }
+    .label-ops { background: rgba(0,113,227,0.1); color: #0071e3; }
+    .label-misc { background: rgba(134,134,139,0.1); color: #636366; }
+
+    /* â”€â”€â”€ Stats Bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 0 0 16px;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      color: var(--text-1);
+      font-family: var(--mono);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-3);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    .stat-sep { width: 1px; height: 32px; background: var(--border); }
+
+    /* â”€â”€â”€ Responsive â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .modal-body { flex-direction: column; }
+      .modal-sidebar { width: 100%; border-right: none; border-top: 1px solid var(--border); }
+      .filter-bar { gap: 6px; }
+    }
+
+    /* â”€â”€â”€ Page transition â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* â”€â”€â”€ Drop indicator (global drag) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+    body.dragging-file::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      border: 3px solid var(--accent);
+      border-radius: var(--radius-lg);
+      pointer-events: none;
+      z-index: 9999;
+      animation: borderPulse 0.8s ease infinite alternate;
+    }
+
+    @keyframes borderPulse {
+      from { opacity: 0.5; }
+      to   { opacity: 1; }
+    }
+  </style>
+  <script>
+    (async () => {
+      const res = await fetch('/backend/api/check_session.php');
+      const data = await res.json();
+      if (!data.loggedIn) {
+        window.location.href = 'login.html';
+      }
+    })();
+  </script>
+<script defer src="session.js"></script>
+</head>
+<body>
+
+<div id="app">
+  <!-- â”€â”€ Sidebar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">
+        <svg viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="1.5">
+          <rect x="2" y="1" width="9" height="11" rx="1.5"/>
+          <path d="M5 4h5M5 7h5M5 10h3"/>
+          <path d="M11 9l3 3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="sidebar-logo-text">DocTrack</span>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Workspace</div>
+      <div class="nav-item active" data-page="dashboard" onclick="navigate('dashboard', this)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="1" y="1" width="6" height="6" rx="1.5"/>
+          <rect x="9" y="1" width="6" height="6" rx="1.5"/>
+          <rect x="1" y="9" width="6" height="6" rx="1.5"/>
+          <rect x="9" y="9" width="6" height="6" rx="1.5"/>
+        </svg>
+        Dashboard
+        <span class="nav-badge" id="dash-count">â€”</span>
+      </div>
+      <div class="nav-item" data-page="archive" onclick="navigate('archive', this)">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M1 3.5h14M2 3.5v9a1 1 0 001 1h10a1 1 0 001-1V3.5"/>
+          <path d="M5.5 7h5" stroke-linecap="round"/>
+          <path d="M1 3.5l1.5-2h11l1.5 2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Archive
+        <span class="nav-badge" id="arch-count">â€”</span>
+      </div>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Labels</div>
+      <div class="nav-item" onclick="setLabelFilter('finance')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="8" cy="8" r="6"/><path d="M8 5v1.5M8 9.5V11M6 7.5c0-.8.9-1.5 2-1.5s2 .7 2 1.5c0 .8-1 1.5-2 1.5"/>
+        </svg>
+        Finance
+      </div>
+      <div class="nav-item" onclick="setLabelFilter('legal')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M8 2L2 5v3c0 3 2.7 5.3 6 6 3.3-.7 6-3 6-6V5L8 2z"/>
+        </svg>
+        Legal
+      </div>
+      <div class="nav-item" onclick="setLabelFilter('hr')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="6" cy="5" r="2.5"/><path d="M1 13.5c0-2.5 2.2-4.5 5-4.5s5 2 5 4.5"/>
+          <circle cx="11.5" cy="5" r="2"/><path d="M14 12.5c0-1.9-1.3-3.3-3-3.8"/>
+        </svg>
+        HR
+      </div>
+      <div class="nav-item" onclick="setLabelFilter('ops')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="8" cy="8" r="2.5"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.22 3.22l1.41 1.41M11.37 11.37l1.41 1.41M3.22 12.78l1.41-1.41M11.37 4.63l1.41-1.41"/>
+        </svg>
+        Operations
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="realtime-indicator">
+        <div class="realtime-dot connecting" id="rt-dot"></div>
+        <span id="rt-label">Connectingâ€¦</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- â”€â”€ Main â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+  <div class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <span class="page-title" id="page-title">Dashboard</span>
+
+      <div class="search-wrap">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="6.5" cy="6.5" r="5"/><path d="M10 10l4 4" stroke-linecap="round"/>
+        </svg>
+        <input class="search-input" id="search-input" type="text" placeholder="Search documentsâ€¦" oninput="onSearchChange(this.value)" />
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn-icon" id="layout-grid" title="Grid view" onclick="setLayout('grid')">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/>
+            <rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/>
+          </svg>
+        </button>
+        <button class="btn-icon" id="layout-list" title="List view" onclick="setLayout('list')">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M1 4h14M1 8h14M1 12h14" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="btn btn-primary" onclick="openUpload()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M8 2v8M4 6l4-4 4 4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 12v1a1 1 0 001 1h10a1 1 0 001-1v-1" stroke-linecap="round"/>
+          </svg>
+          Upload
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <span class="filter-label">Filter:</span>
+      <input class="filter-input" id="f-person" type="text" placeholder="Personâ€¦" oninput="onFilterChange()" />
+      <input class="filter-input" id="f-subject" type="text" placeholder="Subjectâ€¦" oninput="onFilterChange()" />
+      <input class="filter-input" id="f-label" type="text" placeholder="Labelâ€¦" oninput="onFilterChange()" />
+      <div class="filter-sep"></div>
+      <input class="filter-input" id="f-from" type="date" title="From date" oninput="onFilterChange()" style="min-width:130px" />
+      <span style="font-size:12px;color:var(--text-3)">â†’</span>
+      <input class="filter-input" id="f-to" type="date" title="To date" oninput="onFilterChange()" style="min-width:130px" />
+      <div class="filter-sep"></div>
+      <button class="filter-chip" id="clear-filters" onclick="clearFilters()">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M2 2l8 8M10 2l-8 8" stroke-linecap="round"/>
+        </svg>
+        Clear
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="content" id="content-area">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- â”€â”€ Upload Dialog â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+<div class="upload-overlay" id="upload-overlay" onclick="handleOverlayClick(event)">
+  <div class="upload-dialog">
+    <h2>Upload Document</h2>
+    <p class="subtitle">Drag & drop or click to select. Max 50 MB.</p>
+
+    <div class="drop-zone" id="drop-zone">
+      <input type="file" id="file-input" accept=".pdf,.jpg,.jpeg,.png,.gif,.webp,.txt,.csv,.doc,.docx,.xls,.xlsx" onchange="onFileSelected(this)" />
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M16 4v16M8 12l8-8 8 8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M4 24v2a2 2 0 002 2h20a2 2 0 002-2v-2" stroke-linecap="round"/>
+      </svg>
+      <p id="drop-label">Drop file here or <strong>browse</strong></p>
+      <span id="drop-name"></span>
+    </div>
+
+    <div class="upload-progress" id="upload-progress">
+      <div class="upload-progress-bar" id="upload-bar"></div>
+    </div>
+
+    <div class="upload-fields">
+      <div class="field-group">
+        <label class="field-label">Person</label>
+        <input class="field-input" id="u-person" type="text" placeholder="e.g. Jane Doe" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">Subject</label>
+        <input class="field-input" id="u-subject" type="text" placeholder="e.g. Q4 Report" />
+      </div>
+      <div class="field-group">
+        <label class="field-label">Label</label>
+        <input class="field-input" id="u-label" type="text" placeholder="finance, legalâ€¦" />
+      </div>
+      <div class="field-group full">
+        <label class="field-label">Remarks</label>
+        <input class="field-input" id="u-remarks" type="text" placeholder="Optional notes" />
+      </div>
+    </div>
+
+    <div class="upload-actions">
+      <button class="btn btn-ghost" onclick="closeUpload()">Cancel</button>
+      <button class="btn btn-primary" id="upload-btn" onclick="doUpload()">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M7 2v7M3 6l4-4 4 4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M1 11h12" stroke-linecap="round"/>
+        </svg>
+        Upload
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- â”€â”€ Document Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+<div class="modal-overlay" id="modal-overlay" onclick="handleModalOverlayClick(event)">
+  <div class="modal" id="doc-modal">
+    <div class="modal-header">
+      <div class="modal-header-info">
+        <div class="modal-title" id="modal-title">Document Name</div>
+        <div class="modal-meta" id="modal-meta"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 2l10 10M12 2L2 12" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-preview" id="modal-preview"></div>
+      <div class="modal-sidebar" id="modal-sidebar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- â”€â”€ Toast Container â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+<div class="toast-container" id="toasts"></div>
+
+<script>
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   DocTrack â€” Frontend Application
+   Pure Vanilla JS, ES6+, Apple-grade UX
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+// â”€â”€ Config â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+const API = '/api';
+const EVENTS_URL = '/api/events';
+
+// â”€â”€ State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+const state = {
+  page: 'dashboard',
+  layout: localStorage.getItem('dt-layout') || 'grid',
+  documents: [],
+  totalAll: 0,
+  totalArchived: 0,
+  filters: {},
+  searchQuery: '',
+  activeDocId: null,
+  sse: null,
+};
+
+// â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+const $ = id => document.getElementById(id);
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+function formatDate(iso) {
+  if (!iso) return 'â€”';
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function formatDateTime(iso) {
+  if (!iso) return 'â€”';
+  const d = new Date(iso);
+  return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function fileExt(filename) {
+  return (filename || '').split('.').pop().toUpperCase();
+}
+
+function isImage(mime) { return mime && mime.startsWith('image/'); }
+function isPDF(mime) { return mime === 'application/pdf'; }
+function isText(mime) { return mime && (mime.startsWith('text/') || mime === 'text/csv'); }
+
+function labelClass(label) {
+  const map = { finance: 'label-finance', legal: 'label-legal', hr: 'label-hr', ops: 'label-ops' };
+  return map[(label || '').toLowerCase()] || 'label-misc';
+}
+
+function humanSize(bytes) {
+  if (!bytes) return '';
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+// â”€â”€ Toast â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function toast(msg, type = 'default') {
+  const icons = {
+    success: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7l3.5 3.5L12 3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    error: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v4M7 10v.5" stroke-linecap="round"/><circle cx="7" cy="7" r="6"/></svg>',
+    default: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="6"/><path d="M7 4v3.5l2 2" stroke-linecap="round"/></svg>',
+  };
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = (icons[type] || icons.default) + `<span>${msg}</span>`;
+  $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// â”€â”€ Navigation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function navigate(page, el) {
+  state.page = page;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  $('page-title').textContent = page === 'dashboard' ? 'Dashboard' : 'Archive';
+  clearFilters(false);
+  loadDocuments();
+}
+
+// â”€â”€ Layout Toggle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function setLayout(layout) {
+  state.layout = layout;
+  localStorage.setItem('dt-layout', layout);
+  $('layout-grid').classList.toggle('active', layout === 'grid');
+  $('layout-list').classList.toggle('active', layout === 'list');
+  renderDocuments();
+}
+
+// â”€â”€ Filters â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function onSearchChange(val) { state.searchQuery = val; debouncedLoad(); }
+function onFilterChange() { debouncedLoad(); }
+const debouncedLoad = debounce(loadDocuments, 280);
+
+function getFilters() {
+  const params = new URLSearchParams();
+  const q = state.searchQuery.trim();
+  if (q) params.set('search', q);
+
+  const person  = $('f-person').value.trim();
+  const subject = $('f-subject').value.trim();
+  const label   = $('f-label').value.trim();
+  const from    = $('f-from').value;
+  const to      = $('f-to').value;
+
+  if (person)  params.set('person', person);
+  if (subject) params.set('subject', subject);
+  if (label)   params.set('label', label);
+  if (from)    params.set('dateFrom', from);
+  if (to)      params.set('dateTo', to);
+
+  // page-specific
+  if (state.page === 'archive') params.set('archived', 'true');
+  else params.set('archived', 'false');
+
+  return params;
+}
+
+function setLabelFilter(label) {
+  $('f-label').value = label;
+  navigate('dashboard', document.querySelector('.nav-item[data-page="dashboard"]'));
+}
+
+function clearFilters(reload = true) {
+  $('f-person').value = '';
+  $('f-subject').value = '';
+  $('f-label').value = '';
+  $('f-from').value = '';
+  $('f-to').value = '';
+  $('search-input').value = '';
+  state.searchQuery = '';
+  if (reload) loadDocuments();
+}
+
+// â”€â”€ API Calls â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+async function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+// â”€â”€ Load Documents â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+async function loadDocuments() {
+  const params = getFilters();
+  showSkeleton();
+
+  try {
+    const data = await fetch(`${API}/documents?${params}`).then(r => r.json());
+    state.documents = data.documents || [];
+    renderDocuments();
+    updateCounts();
+  } catch (e) {
+    $('content-area').innerHTML = `<div class="empty-state">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="24" cy="24" r="20"/><path d="M24 16v10M24 30v2"/>
+      </svg>
+      <h3>Connection Error</h3>
+      <p>Could not reach the backend. Make sure PHP server is running at <code>${API}</code>.</p>
+    </div>`;
+  }
+}
+
+async function updateCounts() {
+  try {
+    const all  = await fetch(`${API}/documents?archived=true`).then(r => r.json());
+    const dash = await fetch(`${API}/documents?archived=false`).then(r => r.json());
+    const archiveCount = (all.total || 0) - (dash.total || 0);
+    $('dash-count').textContent = dash.total || 0;
+    $('arch-count').textContent = archiveCount >= 0 ? archiveCount : 'â€”';
+  } catch {}
+}
+
+// â”€â”€ Render â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function showSkeleton() {
+  const skels = Array.from({length: 6}, () => `
+    <div class="skeleton">
+      <div class="skeleton-thumb"></div>
+      <div class="skeleton-body">
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line short"></div>
+      </div>
+    </div>`).join('');
+  $('content-area').innerHTML = `<div class="loading-grid">${skels}</div>`;
+}
+
+function renderDocuments() {
+  const { documents, layout } = state;
+  const area = $('content-area');
+
+  if (!documents.length) {
+    area.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="8" y="4" width="28" height="36" rx="3"/>
+          <path d="M14 14h20M14 20h20M14 26h12"/>
+        </svg>
+        <h3>${state.page === 'archive' ? 'Archive is empty' : 'No documents yet'}</h3>
+        <p>${state.page === 'archive' ? 'Archived documents will appear here.' : 'Upload your first document to get started.'}</p>
+      </div>`;
+    return;
+  }
+
+  // Stats row
+  const statsHTML = `
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-value">${documents.length}</div>
+        <div class="stat-label">Documents</div>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat-item">
+        <div class="stat-value">${[...new Set(documents.map(d => d.person).filter(Boolean))].length}</div>
+        <div class="stat-label">People</div>
+      </div>
+      <div class="stat-sep"></div>
+      <div class="stat-item">
+        <div class="stat-value">${[...new Set(documents.map(d => d.label).filter(Boolean))].length}</div>
+        <div class="stat-label">Labels</div>
+      </div>
+    </div>`;
+
+  const items = documents.map((doc, i) =>
+    layout === 'grid' ? renderCard(doc, i) : renderRow(doc, i)
+  ).join('');
+
+  area.innerHTML = statsHTML + `<div class="doc-${layout}">${items}</div>`;
+}
+
+function renderCard(doc, i) {
+  const delay = Math.min(i * 0.04, 0.4);
+  const ext = fileExt(doc.filename);
+  const thumbHTML = isImage(doc.mimeType)
+    ? `<img src="${API}/preview/${doc.id}" alt="${doc.originalName}" loading="lazy" />`
+    : `<svg class="file-icon" viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M6 2h22l8 8v36H6V2z"/><path d="M28 2v8h8"/>
+        <path d="M12 18h16M12 24h16M12 30h10"/>
+       </svg>`;
+
+  return `
+    <div class="doc-card" onclick="openModal('${doc.id}')" style="animation-delay:${delay}s">
+      ${doc.archived ? '<span class="doc-card-archived-badge">Archived</span>' : ''}
+      <div class="doc-card-thumb">
+        ${thumbHTML}
+        <span class="file-type-badge">${ext}</span>
+      </div>
+      <div class="doc-card-body">
+        <div class="doc-card-name" title="${doc.originalName}">${doc.originalName}</div>
+        <div class="doc-card-meta">
+          ${doc.person ? `<div class="doc-card-meta-row">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="6" cy="4" r="2"/><path d="M1 11c0-2.2 2.2-4 5-4s5 1.8 5 4"/>
+            </svg>${doc.person}
+          </div>` : ''}
+          <div class="doc-card-meta-row">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="1" y="2" width="10" height="9" rx="1"/><path d="M4 1v2M8 1v2M1 6h10"/>
+            </svg>${formatDate(doc.uploadedAt)}
+          </div>
+        </div>
+        ${doc.label ? `<span class="doc-card-label ${labelClass(doc.label)}">${doc.label}</span>` : ''}
+      </div>
+    </div>`;
+}
+
+function renderRow(doc, i) {
+  const delay = Math.min(i * 0.03, 0.3);
+  return `
+    <div class="doc-row" onclick="openModal('${doc.id}')" style="animation-delay:${delay}s">
+      <div class="doc-row-icon">
+        <svg viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M3 1h11l5 4v18H3V1z"/><path d="M14 1v4h5"/>
+          <path d="M6 9h8M6 13h8M6 17h5"/>
+        </svg>
+      </div>
+      <div class="doc-row-info">
+        <div class="doc-row-name">${doc.originalName}</div>
+        <div class="doc-row-sub">${[doc.person, doc.subject].filter(Boolean).join(' Â· ') || 'No metadata'}</div>
+      </div>
+      <div class="doc-row-meta">
+        ${doc.archived ? '<span class="doc-card-archived-badge" style="position:static">Archived</span>' : ''}
+        ${doc.label ? `<span class="doc-row-label ${labelClass(doc.label)}">${doc.label}</span>` : ''}
+        <span class="doc-row-date">${formatDate(doc.uploadedAt)}</span>
+      </div>
+    </div>`;
+}
+
+// â”€â”€ Upload â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function openUpload() {
+  $('upload-overlay').classList.add('visible');
+  $('drop-name').textContent = '';
+  $('drop-label').innerHTML = 'Drop file here or <strong>browse</strong>';
+  $('u-person').value = '';
+  $('u-subject').value = '';
+  $('u-label').value = '';
+  $('u-remarks').value = '';
+  $('upload-progress').classList.remove('visible');
+  $('upload-bar').style.width = '0%';
+}
+
+function closeUpload() { $('upload-overlay').classList.remove('visible'); }
+
+function handleOverlayClick(e) {
+  if (e.target === $('upload-overlay')) closeUpload();
+}
+
+function onFileSelected(input) {
+  if (input.files[0]) {
+    $('drop-name').textContent = input.files[0].name;
+    $('drop-label').innerHTML = 'File selected:';
+  }
+}
+
+// Drag & drop on drop-zone
+const dz = $('drop-zone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    $('file-input').files = dt.files;
+    onFileSelected($('file-input'));
+  }
+});
+
+// Global drag to open upload
+document.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('dragging-file'); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dragging-file'); });
+document.addEventListener('drop', e => {
+  document.body.classList.remove('dragging-file');
+  if (!$('upload-overlay').classList.contains('visible')) {
+    e.preventDefault();
+    const file = e.dataTransfer.files[0];
+    if (file) {
+      openUpload();
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      $('file-input').files = dt.files;
+      onFileSelected($('file-input'));
+    }
+  }
+});
+
+async function doUpload() {
+  const fileInput = $('file-input');
+  if (!fileInput.files[0]) { toast('Please select a file first.', 'error'); return; }
+
+  const fd = new FormData();
+  fd.append('file', fileInput.files[0]);
+  fd.append('person',  $('u-person').value);
+  fd.append('subject', $('u-subject').value);
+  fd.append('label',   $('u-label').value);
+  fd.append('remarks', $('u-remarks').value);
+
+  $('upload-btn').disabled = true;
+  $('upload-progress').classList.add('visible');
+
+  // Simulate progress (XHR for real progress)
+  const xhr = new XMLHttpRequest();
+  xhr.upload.addEventListener('progress', e => {
+    if (e.lengthComputable) {
+      $('upload-bar').style.width = Math.round(e.loaded / e.total * 90) + '%';
+    }
+  });
+
+  xhr.onload = () => {
+    $('upload-bar').style.width = '100%';
+    setTimeout(() => {
+      $('upload-btn').disabled = false;
+      try {
+        const data = JSON.parse(xhr.responseText);
+        if (data.success) {
+          closeUpload();
+          toast('Document uploaded successfully', 'success');
+          loadDocuments();
+        } else {
+          toast(data.error || 'Upload failed', 'error');
+        }
+      } catch {
+        toast('Upload failed â€” invalid response', 'error');
+      }
+    }, 300);
+  };
+
+  xhr.onerror = () => {
+    toast('Network error during upload', 'error');
+    $('upload-btn').disabled = false;
+  };
+
+  xhr.open('POST', `${API}/upload`);
+  xhr.send(fd);
+}
+
+// â”€â”€ Document Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+async function openModal(id) {
+  state.activeDocId = id;
+  $('modal-overlay').classList.add('visible');
+
+  // Find from state or fetch
+  let doc = state.documents.find(d => d.id === id);
+  if (!doc) {
+    try { doc = await api('GET', `/document/${id}`); } catch {}
+  }
+
+  if (doc) renderModal(doc);
+  else $('modal-overlay').classList.remove('visible');
+}
+
+function closeModal() {
+  $('modal-overlay').classList.remove('visible');
+  state.activeDocId = null;
+}
+
+function handleModalOverlayClick(e) {
+  if (e.target === $('modal-overlay')) closeModal();
+}
+
+function renderModal(doc) {
+  $('modal-title').textContent = doc.originalName;
+
+  // Meta row
+  $('modal-meta').innerHTML = `
+    <span>
+      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="1" y="2" width="10" height="9" rx="1"/><path d="M4 1v2M8 1v2M1 6h10"/>
+      </svg>
+      ${formatDateTime(doc.uploadedAt)}
+    </span>
+    ${doc.size ? `<span>${humanSize(doc.size)}</span>` : ''}
+    <span>${fileExt(doc.filename)}</span>
+    ${doc.archived ? '<span style="color:var(--danger)">Archived</span>' : ''}`;
+
+  // Preview
+  const prev = $('modal-preview');
+  if (isImage(doc.mimeType)) {
+    prev.innerHTML = `<img src="${API}/preview/${doc.id}" alt="${doc.originalName}" style="max-height:400px;object-fit:contain;border-radius:8px;margin:16px" />`;
+  } else if (isPDF(doc.mimeType)) {
+    prev.innerHTML = `<iframe src="${API}/preview/${doc.id}" style="width:100%;height:100%;min-height:400px"></iframe>`;
+  } else if (isText(doc.mimeType)) {
+    prev.innerHTML = `<iframe src="${API}/preview/${doc.id}" style="width:100%;height:100%;font-family:var(--mono)"></iframe>`;
+  } else {
+    prev.innerHTML = `<div class="no-preview">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="8" y="4" width="28" height="36" rx="3"/><path d="M14 14h20M14 20h20M14 26h12"/>
+      </svg>
+      <p>Preview not available for this file type.</p>
+      <a href="${API}/preview/${doc.id}" download="${doc.originalName}" style="color:var(--accent);font-size:13px;margin-top:8px;display:inline-block">Download file</a>
+    </div>`;
+  }
+
+  // Sidebar
+  const updateLogHTML = (doc.updateLog || []).length > 0
+    ? (doc.updateLog).slice().reverse().slice(0, 10).map(entry => `
+        <div class="update-log-entry">
+          <span class="update-log-time">${formatDateTime(entry.timestamp)}</span>
+          <span class="update-log-change">
+            <strong>${entry.field}</strong>: 
+            "${entry.old || '(empty)'}" â†’ "${entry.new}"
+          </span>
+        </div>`).join('')
+    : '<p style="font-size:12px;color:var(--text-3)">No changes yet.</p>';
+
+  $('modal-sidebar').innerHTML = `
+    <div class="modal-section">
+      <div class="modal-section-title">Metadata</div>
+      <div class="meta-field">
+        <label class="meta-field-label">Person</label>
+        <input class="meta-field-input" id="m-person" type="text" value="${doc.person || ''}" placeholder="â€”" />
+      </div>
+      <div class="meta-field">
+        <label class="meta-field-label">Subject</label>
+        <input class="meta-field-input" id="m-subject" type="text" value="${doc.subject || ''}" placeholder="â€”" />
+      </div>
+      <div class="meta-field">
+        <label class="meta-field-label">Label</label>
+        <input class="meta-field-input" id="m-label" type="text" value="${doc.label || ''}" placeholder="â€”" />
+      </div>
+      <div class="meta-field">
+        <label class="meta-field-label">Remarks</label>
+        <textarea class="meta-field-textarea" id="m-remarks" placeholder="â€”">${doc.remarks || ''}</textarea>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-section-title">File Info</div>
+      <div class="meta-field">
+        <label class="meta-field-label">Original Name</label>
+        <div class="meta-field-value">${doc.originalName}</div>
+      </div>
+      <div class="meta-field">
+        <label class="meta-field-label">Uploaded</label>
+        <div class="meta-field-value">${formatDateTime(doc.uploadedAt)}</div>
+      </div>
+      ${doc.size ? `<div class="meta-field">
+        <label class="meta-field-label">Size</label>
+        <div class="meta-field-value">${humanSize(doc.size)}</div>
+      </div>` : ''}
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-section-title">Actions</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="saveMetadata()">Save changes</button>
+        <a class="btn btn-ghost btn-sm" href="${API}/preview/${doc.id}" download="${doc.originalName}" style="text-decoration:none">
+          Download
+        </a>
+        ${doc.archived
+          ? `<button class="btn btn-ghost btn-sm" onclick="restoreDoc('${doc.id}')">Restore</button>`
+          : `<button class="btn btn-danger btn-sm" onclick="archiveDoc('${doc.id}')">Archive</button>`}
+      </div>
+      <div class="save-indicator" id="save-indicator">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M2 7l3.5 3.5L12 3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Saved
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-section-title">Change Log</div>
+      ${updateLogHTML}
+    </div>`;
+}
+
+async function saveMetadata() {
+  const id = state.activeDocId;
+  if (!id) return;
+
+  const body = {
+    person:  $('m-person').value,
+    subject: $('m-subject').value,
+    label:   $('m-label').value,
+    remarks: $('m-remarks').value,
+  };
+
+  try {
+    const data = await api('PUT', `/document/${id}`, body);
+    if (data.document) {
+      // Update local state
+      const idx = state.documents.findIndex(d => d.id === id);
+      if (idx >= 0) state.documents[idx] = data.document;
+
+      // Show save indicator
+      const ind = $('save-indicator');
+      if (ind) { ind.classList.add('visible'); setTimeout(() => ind.classList.remove('visible'), 2000); }
+
+      toast('Metadata saved', 'success');
+      renderModal(data.document);
+    }
+  } catch (e) {
+    toast('Failed to save: ' + e.message, 'error');
+  }
+}
+
+async function archiveDoc(id) {
+  if (!confirm('Archive this document? You can restore it from the Archive page.')) return;
+  try {
+    await api('DELETE', `/document/${id}`);
+    toast('Document archived', 'success');
+    closeModal();
+    loadDocuments();
+  } catch (e) {
+    toast('Archive failed: ' + e.message, 'error');
+  }
+}
+
+async function restoreDoc(id) {
+  try {
+    await api('PUT', `/document/${id}/restore`, { archived: false });
+    toast('Document restored', 'success');
+    closeModal();
+    loadDocuments();
+  } catch (e) {
+    toast('Restore failed: ' + e.message, 'error');
+  }
+}
+
+// â”€â”€ Server-Sent Events (Real-time) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function connectSSE() {
+  if (state.sse) state.sse.close();
+
+  const rtDot = $('rt-dot');
+  const rtLabel = $('rt-label');
+  rtDot.className = 'realtime-dot connecting';
+  rtLabel.textContent = 'Connectingâ€¦';
+
+  try {
+    const es = new EventSource(EVENTS_URL);
+    state.sse = es;
+
+    es.onopen = () => {
+      rtDot.className = 'realtime-dot connected';
+      rtLabel.textContent = 'Live';
+    };
+
+    es.addEventListener('metadata:updated', e => {
+      const data = JSON.parse(e.data);
+      // If the updated doc is currently open in modal, refresh it
+      if (state.activeDocId === data.id) {
+        api('GET', `/document/${data.id}`).then(doc => {
+          state.documents = state.documents.map(d => d.id === doc.id ? doc : d);
+          renderModal(doc);
+          toast('Document updated by another user', 'default');
+        }).catch(() => {});
+      } else {
+        // Silently refresh document in list
+        api('GET', `/document/${data.id}`).then(doc => {
+          state.documents = state.documents.map(d => d.id === doc.id ? doc : d);
+          renderDocuments();
+        }).catch(() => {});
+      }
+    });
+
+    es.onerror = () => {
+      rtDot.className = 'realtime-dot';
+      rtLabel.textContent = 'Offline';
+      es.close();
+      // Reconnect after 5 seconds
+      setTimeout(connectSSE, 5000);
+    };
+  } catch {
+    rtDot.className = 'realtime-dot';
+    rtLabel.textContent = 'Unavailable';
+  }
+}
+
+// â”€â”€ Keyboard shortcuts â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if ($('modal-overlay').classList.contains('visible')) closeModal();
+    else if ($('upload-overlay').classList.contains('visible')) closeUpload();
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'u') {
+    e.preventDefault();
+    openUpload();
+  }
+});
+
+// â”€â”€ Init â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+(function init() {
+  setLayout(state.layout);
+  loadDocuments();
+  connectSSE();
+})();
+</script>
+</body>
+</html>
+
+

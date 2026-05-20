@@ -1,0 +1,18 @@
+[
+    {
+        "id": "61539ec2c006237a",
+        "username": "admin",
+        "password": "$2y$10$6m\/ml6SEWKp2pEPhzQ.Su.nR4kcb9RH4D2XS0CtkQ1xQkQbaVe9lC",
+        "name": "Admin User",
+        "role": "admin",
+        "active": true
+    },
+    {
+        "id": "067cd96bd830105a",
+        "username": "demo",
+        "password": "$2y$10$Hda2I.rdbUkkgf91DkUnn.m3gPzbJirPAeAADa4nOsCcih7v99b76",
+        "name": "Demo User",
+        "role": "user",
+        "active": true
+    }
+]

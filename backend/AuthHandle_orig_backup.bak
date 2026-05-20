@@ -1,0 +1,486 @@
+<?php
+/**
+ * AuthHandler.php — login, register, OAuth (Google + GitHub), logout, /me
+ *
+ * OAuth flow (server-side code exchange):
+ *   1. Frontend redirects user to provider's authorization URL.
+ *   2. Provider redirects back with ?code=...&state=...
+ *   3. Frontend POSTs {code, state, provider} to POST /api/auth/oauth/callback
+ *   4. Backend exchanges code for access token, fetches user info,
+ *      finds-or-creates a local user, issues a session.
+ */
+
+class AuthHandler
+{
+    // Session TTL in seconds (7 days)
+    private const SESSION_TTL = 604800;
+
+    // Bcrypt cost
+    private const BCRYPT_COST = 12;
+
+    // Max failed login attempts before soft-lockout (per email, per 15 min)
+    private const MAX_ATTEMPTS = 5;
+
+    // ── Public route handlers ─────────────────────────────────────
+
+    /** POST /api/auth/register */
+    public function register(): array
+    {
+        $body  = $this->jsonBody();
+        $email = strtolower(trim($body['email'] ?? ''));
+        $pass  = $body['password'] ?? '';
+        $name  = trim($body['name'] ?? '');
+
+        // Validate
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return $this->error('Invalid email address.', 400);
+        }
+        if (strlen($pass) < 8) {
+            return $this->error('Password must be at least 8 characters.', 400);
+        }
+        if (empty($name)) {
+            return $this->error('Name is required.', 400);
+        }
+
+        $db = Database::get();
+
+        // Duplicate check
+        $exists = $db->prepare('SELECT id FROM users WHERE email = ?');
+        $exists->execute([$email]);
+        if ($exists->fetch()) {
+            return $this->error('An account with this email already exists.', 409);
+        }
+
+        $id   = $this->newId();
+        $hash = password_hash($pass, PASSWORD_BCRYPT, ['cost' => self::BCRYPT_COST]);
+
+        $db->prepare("
+            INSERT INTO users (id, email, password_hash, name, role)
+            VALUES (?, ?, ?, ?, 'user')
+        ")->execute([$id, $email, $hash, $name]);
+
+        $user = $this->findUserById($id);
+        return ['success' => true, 'session' => $this->createSession($user), 'user' => $this->publicUser($user)];
+    }
+
+    /** POST /api/auth/login */
+    public function login(): array
+    {
+        $body  = $this->jsonBody();
+        $email = strtolower(trim($body['email'] ?? ''));
+        $pass  = $body['password'] ?? '';
+
+        if (empty($email) || empty($pass)) {
+            return $this->error('Email and password are required.', 400);
+        }
+
+        // Rate-limit check (stored transiently in SQLite via a simple counter approach)
+        if ($this->isRateLimited($email)) {
+            return $this->error('Too many failed attempts. Please wait 15 minutes.', 429);
+        }
+
+        $db   = Database::get();
+        $stmt = $db->prepare('SELECT * FROM users WHERE email = ?');
+        $stmt->execute([$email]);
+        $user = $stmt->fetch();
+
+        if (!$user || !$user['password_hash'] || !password_verify($pass, $user['password_hash'])) {
+            $this->recordFailedAttempt($email);
+            return $this->error('Invalid email or password.', 401);
+        }
+
+        if ($user['status'] === 'disabled') {
+            return $this->error('Your account has been disabled.', 403);
+        }
+
+        $this->clearFailedAttempts($email);
+
+        return ['success' => true, 'session' => $this->createSession($user), 'user' => $this->publicUser($user)];
+    }
+
+    /** POST /api/auth/logout */
+    public function logout(): array
+    {
+        $token = $_COOKIE['dt_session'] ?? null;
+        $header = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+        if (str_starts_with($header, 'Bearer ')) {
+            $token = substr($header, 7);
+        }
+
+        if ($token) {
+            $hash = hash('sha256', $token);
+            Database::get()->prepare('DELETE FROM sessions WHERE token_hash = ?')->execute([$hash]);
+        }
+
+        // Clear cookie
+        setcookie('dt_session', '', [
+            'expires'  => time() - 3600,
+            'path'     => '/',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+
+        return ['success' => true];
+    }
+
+    /** GET /api/auth/me */
+    public function me(): array
+    {
+        $user = AuthMiddleware::require();
+        return ['user' => $this->publicUser($user)];
+    }
+
+    /**
+     * GET /api/auth/oauth/url?provider=google|github
+     * Returns the authorization URL the frontend should redirect to.
+     */
+    public function oauthUrl(): array
+    {
+        $provider = $_GET['provider'] ?? '';
+        $state    = bin2hex(random_bytes(16)); // CSRF token
+
+        // Store state in a short-lived session cookie for verification
+        setcookie('dt_oauth_state', $state, [
+            'expires'  => time() + 600,
+            'path'     => '/',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+
+        $url = match ($provider) {
+            'google' => $this->googleAuthUrl($state),
+            'github' => $this->githubAuthUrl($state),
+            default  => null,
+        };
+
+        if (!$url) {
+            return $this->error('Unsupported provider.', 400);
+        }
+
+        return ['url' => $url, 'state' => $state];
+    }
+
+    /**
+     * POST /api/auth/oauth/callback
+     * Body: { provider, code, state }
+     */
+    public function oauthCallback(): array
+    {
+        $body     = $this->jsonBody();
+        $provider = $body['provider'] ?? '';
+        $code     = $body['code']     ?? '';
+        $state    = $body['state']    ?? '';
+
+        // Verify state to prevent CSRF
+        $storedState = $_COOKIE['dt_oauth_state'] ?? '';
+        if (empty($storedState) || !hash_equals($storedState, $state)) {
+            return $this->error('Invalid OAuth state. Please try again.', 400);
+        }
+
+        // Clear the state cookie
+        setcookie('dt_oauth_state', '', ['expires' => time() - 3600, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
+
+        // Exchange code for user info
+        $profile = match ($provider) {
+            'google' => $this->fetchGoogleProfile($code),
+            'github' => $this->fetchGithubProfile($code),
+            default  => null,
+        };
+
+        if (!$profile || empty($profile['email'])) {
+            return $this->error('Could not retrieve profile from ' . ucfirst($provider) . '.', 400);
+        }
+
+        $user = $this->findOrCreateOAuthUser($provider, $profile);
+
+        if ($user['status'] === 'disabled') {
+            return $this->error('Your account has been disabled.', 403);
+        }
+
+        return ['success' => true, 'session' => $this->createSession($user), 'user' => $this->publicUser($user)];
+    }
+
+    // ── OAuth URL builders ────────────────────────────────────────
+
+    private function googleAuthUrl(string $state): string
+    {
+        $params = http_build_query([
+            'client_id'     => $_ENV['GOOGLE_CLIENT_ID'] ?? '',
+            'redirect_uri'  => $_ENV['OAUTH_REDIRECT_URI'] ?? '',
+            'response_type' => 'code',
+            'scope'         => 'openid email profile',
+            'state'         => $state,
+            'access_type'   => 'online',
+        ]);
+        return 'https://accounts.google.com/o/oauth2/v2/auth?' . $params;
+    }
+
+    private function githubAuthUrl(string $state): string
+    {
+        $params = http_build_query([
+            'client_id' => $_ENV['GITHUB_CLIENT_ID'] ?? '',
+            'scope'     => 'read:user user:email',
+            'state'     => $state,
+        ]);
+        return 'https://github.com/login/oauth/authorize?' . $params;
+    }
+
+    // ── OAuth profile fetchers ────────────────────────────────────
+
+    private function fetchGoogleProfile(string $code): ?array
+    {
+        // Exchange code for access token
+        $tokenRes = $this->httpPost('https://oauth2.googleapis.com/token', [
+            'code'          => $code,
+            'client_id'     => $_ENV['GOOGLE_CLIENT_ID'] ?? '',
+            'client_secret' => $_ENV['GOOGLE_CLIENT_SECRET'] ?? '',
+            'redirect_uri'  => $_ENV['OAUTH_REDIRECT_URI'] ?? '',
+            'grant_type'    => 'authorization_code',
+        ]);
+
+        if (empty($tokenRes['access_token'])) return null;
+
+        // Fetch user info
+        $info = $this->httpGet(
+            'https://www.googleapis.com/oauth2/v2/userinfo',
+            $tokenRes['access_token']
+        );
+
+        return [
+            'provider_id' => $info['id']    ?? null,
+            'email'       => $info['email'] ?? null,
+            'name'        => $info['name']  ?? '',
+            'avatar_url'  => $info['picture'] ?? null,
+        ];
+    }
+
+    private function fetchGithubProfile(string $code): ?array
+    {
+        // Exchange code for access token
+        $tokenRes = $this->httpPost(
+            'https://github.com/login/oauth/access_token',
+            [
+                'client_id'     => $_ENV['GITHUB_CLIENT_ID'] ?? '',
+                'client_secret' => $_ENV['GITHUB_CLIENT_SECRET'] ?? '',
+                'code'          => $code,
+            ],
+            accept: 'application/json'
+        );
+
+        if (empty($tokenRes['access_token'])) return null;
+
+        $user   = $this->httpGet('https://api.github.com/user', $tokenRes['access_token']);
+        $emails = $this->httpGet('https://api.github.com/user/emails', $tokenRes['access_token']);
+
+        // Pick primary verified email
+        $email = null;
+        foreach ($emails as $e) {
+            if ($e['primary'] && $e['verified']) { $email = $e['email']; break; }
+        }
+        $email ??= $user['email'] ?? null;
+
+        return [
+            'provider_id' => (string)($user['id'] ?? ''),
+            'email'       => $email,
+            'name'        => $user['name'] ?? $user['login'] ?? '',
+            'avatar_url'  => $user['avatar_url'] ?? null,
+        ];
+    }
+
+    // ── Find-or-create user from OAuth ───────────────────────────
+
+    private function findOrCreateOAuthUser(string $provider, array $profile): array
+    {
+        $db    = Database::get();
+        $email = strtolower($profile['email']);
+
+        // 1. Check if OAuth account already linked
+        $stmt = $db->prepare("
+            SELECT u.* FROM oauth_accounts o
+            JOIN users u ON u.id = o.user_id
+            WHERE o.provider = ? AND o.provider_user_id = ?
+        ");
+        $stmt->execute([$provider, $profile['provider_id']]);
+        $user = $stmt->fetch();
+        if ($user) {
+            $this->updateAvatar($user['id'], $profile['avatar_url'] ?? null);
+            return $this->findUserById($user['id']);
+        }
+
+        // 2. Existing user with matching email → link account
+        $stmt = $db->prepare('SELECT * FROM users WHERE email = ?');
+        $stmt->execute([$email]);
+        $user = $stmt->fetch();
+
+        if (!$user) {
+            // 3. Create new user
+            $id = $this->newId();
+            $db->prepare("
+                INSERT INTO users (id, email, name, avatar_url, role)
+                VALUES (?, ?, ?, ?, 'user')
+            ")->execute([$id, $email, $profile['name'], $profile['avatar_url']]);
+            $user = $this->findUserById($id);
+        }
+
+        // Link OAuth account
+        $db->prepare("
+            INSERT OR IGNORE INTO oauth_accounts (id, user_id, provider, provider_user_id)
+            VALUES (?, ?, ?, ?)
+        ")->execute([$this->newId(), $user['id'], $provider, $profile['provider_id']]);
+
+        return $user;
+    }
+
+    // ── Session management ────────────────────────────────────────
+
+    private function createSession(array $user): array
+    {
+        $token     = bin2hex(random_bytes(32)); // 64-char hex
+        $tokenHash = hash('sha256', $token);
+        $expiresAt = date('Y-m-d H:i:s', time() + self::SESSION_TTL);
+
+        Database::get()->prepare("
+            INSERT INTO sessions (id, user_id, token_hash, ip_address, user_agent, expires_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+        ")->execute([
+            $this->newId(),
+            $user['id'],
+            $tokenHash,
+            $_SERVER['REMOTE_ADDR']     ?? '',
+            $_SERVER['HTTP_USER_AGENT'] ?? '',
+            $expiresAt,
+        ]);
+
+        // Set HTTP-only cookie (works for same-origin; JS also receives token for cross-origin setups)
+        setcookie('dt_session', $token, [
+            'expires'  => time() + self::SESSION_TTL,
+            'path'     => '/',
+            'httponly' => true,
+            'samesite' => 'Lax',
+            // 'secure' => true,  // Uncomment in production (HTTPS)
+        ]);
+
+        return ['token' => $token, 'expires_at' => $expiresAt];
+    }
+
+    // ── Rate limiting (SQLite-backed) ─────────────────────────────
+
+    private function isRateLimited(string $email): bool
+    {
+        $db = Database::get();
+
+        // Ensure rate_limits table exists
+        $db->exec("
+            CREATE TABLE IF NOT EXISTS rate_limits (
+                key_       TEXT PRIMARY KEY,
+                attempts   INTEGER NOT NULL DEFAULT 0,
+                window_end TEXT NOT NULL
+            )
+        ");
+
+        $stmt = $db->prepare("SELECT attempts, window_end FROM rate_limits WHERE key_ = ?");
+        $stmt->execute([$email]);
+        $row = $stmt->fetch();
+
+        if (!$row) return false;
+        if ($row['window_end'] < date('Y-m-d H:i:s')) return false; // Window expired
+        return (int)$row['attempts'] >= self::MAX_ATTEMPTS;
+    }
+
+    private function recordFailedAttempt(string $email): void
+    {
+        $db         = Database::get();
+        $windowEnd  = date('Y-m-d H:i:s', time() + 900); // +15 min
+
+        $db->prepare("
+            INSERT INTO rate_limits (key_, attempts, window_end) VALUES (?, 1, ?)
+            ON CONFLICT(key_) DO UPDATE SET
+                attempts   = CASE WHEN window_end < datetime('now') THEN 1 ELSE attempts + 1 END,
+                window_end = CASE WHEN window_end < datetime('now') THEN ? ELSE window_end END
+        ")->execute([$email, $windowEnd, $windowEnd]);
+    }
+
+    private function clearFailedAttempts(string $email): void
+    {
+        Database::get()->prepare('DELETE FROM rate_limits WHERE key_ = ?')->execute([$email]);
+    }
+
+    // ── Utilities ─────────────────────────────────────────────────
+
+    private function findUserById(string $id): array
+    {
+        $stmt = Database::get()->prepare('SELECT * FROM users WHERE id = ?');
+        $stmt->execute([$id]);
+        return $stmt->fetch();
+    }
+
+    private function updateAvatar(string $userId, ?string $avatarUrl): void
+    {
+        if ($avatarUrl) {
+            Database::get()->prepare('UPDATE users SET avatar_url = ? WHERE id = ?')
+                ->execute([$avatarUrl, $userId]);
+        }
+    }
+
+    private function publicUser(array $user): array
+    {
+        return [
+            'id'         => $user['id'],
+            'email'      => $user['email'],
+            'name'       => $user['name'],
+            'role'       => $user['role'],
+            'avatar_url' => $user['avatar_url'],
+        ];
+    }
+
+    private function jsonBody(): array
+    {
+        return json_decode(file_get_contents('php://input'), true) ?? [];
+    }
+
+    private function newId(): string
+    {
+        return bin2hex(random_bytes(8));
+    }
+
+    private function error(string $msg, int $code): never
+    {
+        http_response_code($code);
+        echo json_encode(['error' => $msg]);
+        exit;
+    }
+
+    /** Simple cURL POST helper, returns decoded JSON. */
+    private function httpPost(string $url, array $data, string $accept = 'application/json'): array
+    {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => http_build_query($data),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER     => ["Accept: $accept", 'Content-Type: application/x-www-form-urlencoded'],
+            CURLOPT_TIMEOUT        => 10,
+        ]);
+        $body = curl_exec($ch);
+        curl_close($ch);
+        return json_decode($body ?: '{}', true) ?? [];
+    }
+
+    /** Simple cURL GET helper with Bearer token. */
+    private function httpGet(string $url, string $token): array
+    {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER     => [
+                "Authorization: Bearer $token",
+                'Accept: application/json',
+                'User-Agent: DocTrack/1.0',
+            ],
+            CURLOPT_TIMEOUT => 10,
+        ]);
+        $body = curl_exec($ch);
+        curl_close($ch);
+        return json_decode($body ?: '[]', true) ?? [];
+    }
+}
